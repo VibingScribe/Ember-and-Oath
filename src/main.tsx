@@ -1,11 +1,14 @@
-/** Starts the app. Milestone 0 has one screen, so there is no navigation yet. */
+/** Starts the app: opens the save, then shows the first screen. */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { CampScreen } from './screens/camp/CampScreen.tsx';
+import { App } from './App.tsx';
+import { loadStore } from './data/store.ts';
 import './theme.css';
+
+void loadStore();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <CampScreen />
+    <App />
   </StrictMode>,
 );

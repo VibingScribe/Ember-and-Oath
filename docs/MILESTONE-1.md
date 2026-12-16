@@ -1,10 +1,10 @@
-# Milestone 1 draft: warm-up, cooldown and missing rules
+# Milestone 1: warm-up, cooldown and added rules
 
-**Status: the owner has approved the points marked "Owner" below. The rest is a draft to confirm when Milestone 1 starts. Nothing here is in the app yet.** Like the exercises, these moves and tags are cautious design choices that no trainer or physical therapist has reviewed.
+**Status: built, and waiting for the owner's phone check.** Like the exercises, these moves and tags are cautious design choices that no trainer or physical therapist has reviewed.
 
 ## Warm-up and cooldown
 
-Moves are in `content/drafts/warmup-cooldown.json`: 12 warm-up and 6 cooldown moves, 30 seconds each, all standing or seated with no gear. They use the same injury tags as exercises, so one switch affects everything.
+Moves are in `content/game-data.json` under `routines`: 12 warm-up and 6 cooldown moves, 30 seconds each, all standing or seated with no gear. They use the same injury tags as exercises, so one switch affects everything.
 
 1. **Before a session** the app asks, "Anything sore or hurting today?" with **No** or a list of body areas. For each area the player picks **Sore** or **Pain** (see below), and today's quest is rebuilt.
 2. **Warm-up** (strength days) uses the first 6 suitable moves in order. If fewer are suitable, they repeat to fill the 3 minutes.
@@ -29,8 +29,8 @@ Moves are in `content/drafts/warmup-cooldown.json`: 12 warm-up and 6 cooldown mo
 
 | Situation | Message | What happens |
 |---|---|---|
-| Injury or limit hides a whole muscle group | "Today is a day of rest for your shoulder. Let it recover." | That slot goes to Mobility; the session continues |
-| Injury or limits leave no training | "Today is a day of rest while your hip recovers." | Recovery quest offered; Away mode suggested |
+| Injury or limit hides a whole muscle group | "Today is a day of rest for your shoulder. Let it recover. Push and Pull will rest too." | That slot goes to Mobility; the session continues |
+| Injury or limits leave no training | "Today is a day of rest while your hip recovers." | Recovery quest offered; Away mode suggested from Milestone 3 |
 | Already trained today | "Today's training is done. Rest is how you get stronger." | Extra training can still be logged |
 | Missing gear is the reason | "No other exercise fits the gear you have." | Current exercise stays; never described as an injury |
 
@@ -43,7 +43,7 @@ If an injury and recovery both apply, the injury message is shown.
 - A strength short quest counts as a strength day, so strength is not planned the next day.
 - A mobility short quest counts toward the weekly goal but crosses nothing off.
 
-## Rules to add to game-data.json
+## Rules added to game-data.json
 
 | Rule | Value | Source |
 |---|---|---|
@@ -57,9 +57,14 @@ If an injury and recovery both apply, the injury message is shown.
 | Weekly activity guideline shown | 150 minutes | Handoff |
 | Character levels per perk | 5 | Handoff |
 | Order for spare time | Endurance if its target fits, then Mobility | **New** |
-| Moves in warm-up / cooldown | 6 / 4 | **New** |
+| Moves in warm-up / cooldown | 6 / 4, worked out from the minutes and the 30-second moves | **New** |
 
 ## Star map and Watchtower (Milestones 2 and 5)
 
 - The whole star map is always visible. Skills stay locked until the skill before them is mastered, never by XP or Embers.
 - **Owner:** the Watchtower lights up the routes and shows how far the player has reached. It grows in design and brilliance as new heights are reached. Details to be discussed at Milestone 5.
+
+## Left for later milestones
+
+- **Milestone 2:** moving targets, mastery, Trial, "Expedition" walks, side-by-side timers for exercises done one side at a time, and the welcome after a long break. Answers about effort, soreness and pain are already saved for this.
+- **Milestone 3:** XP, Embers, loot, tokens, streaks, Away mode and the greeting after 7 quiet days. Sessions logged now stay in the log.

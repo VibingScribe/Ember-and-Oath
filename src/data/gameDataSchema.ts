@@ -40,6 +40,18 @@ const skill = z.strictObject({
   options: z.array(exercise).min(2, 'every skill needs at least two exercises'),
 });
 
+/** A short warm-up or cooldown move. It carries the same safety tags as an exercise. */
+const move = z.strictObject({
+  id,
+  name: text,
+  seconds: positive,
+  stresses: z.array(id),
+  gear: z.array(id),
+  floor: z.boolean(),
+  impact: z.boolean(),
+  how: text,
+});
+
 const rules = z.strictObject({
   schedule: z.strictObject({
     defaultDays: positive,
@@ -55,6 +67,13 @@ const rules = z.strictObject({
     cooldownMinutes: positive,
     minutesPerStrengthExercise: positive,
     restSecondsBetweenSets: positive,
+    maxStrengthExercises: positive,
+    strengthTimesPerWeekAim: positive,
+    spareMinutesForMobility: positive,
+    spareMinutesForEndurance: positive,
+    shortQuestMinutes: positive,
+    minutesPerRound: positive,
+    recoveryExercises: z.array(id).min(1),
   }),
   progression: z.strictObject({
     stepsWhenEasy: amount,
@@ -65,6 +84,7 @@ const rules = z.strictObject({
     easeBack: z.array(
       z.strictObject({ afterDaysAway: positive, action: z.enum(['down_two_steps', 'back_to_start']) }),
     ),
+    trialsPerBranchPerDay: positive,
   }),
   xp: z.strictObject({
     trainingSession: amount,
@@ -77,6 +97,7 @@ const rules = z.strictObject({
     chapter: amount,
     levelBase: positive,
     levelGrowth: amount,
+    levelsPerPerk: positive,
   }),
   embers: z.strictObject({
     trainingSession: amount,
@@ -102,6 +123,8 @@ const rules = z.strictObject({
     pityAfterCommons: positive,
     duplicateEmbers: z.record(rarity, amount),
   }),
+  reminders: z.strictObject({ quietDaysBeforeGreeting: positive, backupEveryWeeks: positive }),
+  weeklyActiveMinutesGuideline: positive,
 });
 
 export const gameDataSchema = z.strictObject({
@@ -113,6 +136,7 @@ export const gameDataSchema = z.strictObject({
   limits: z.array(label),
   gear: z.array(label),
   nodes: z.array(skill),
+  routines: z.strictObject({ warmup: z.array(move).min(1), cooldown: z.array(move).min(1) }),
   rules,
   camp: z.array(z.strictObject({ id, name: text, cost: positive, effect: text })),
   loot: z.array(z.strictObject({ id, name: text, rarity })),
@@ -121,3 +145,4 @@ export const gameDataSchema = z.strictObject({
 export type GameData = z.infer<typeof gameDataSchema>;
 export type Skill = GameData['nodes'][number];
 export type Exercise = Skill['options'][number];
+export type Move = GameData['routines']['warmup'][number];

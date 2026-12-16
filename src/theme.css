@@ -1,16 +1,20 @@
-/* Colors, type and page basics shared by every screen. */
+/* Colors, type, page layout and the tab bar shared by every screen. */
 :root {
   --night: #12142b;
-  --dusk: #4a2b4f;
+  --panel: #1d1c38;
+  --lit: #33254a;
   --ember: #ff9a52;
+  --spark: #ffd27a;
   --parchment: #f6ead2;
   --muted: #cfc3d6;
-  --panel: #1d1c38;
   --edge: #57496f;
+  --edge-strong: #9384ad;
+  --side: max(20px, env(safe-area-inset-left), env(safe-area-inset-right));
   --display: ui-serif, 'New York', Georgia, serif;
   color-scheme: dark;
   background: var(--night);
   color: var(--parchment);
+  accent-color: var(--ember);
   font: 1.0625rem/1.5 -apple-system, system-ui, sans-serif;
   -webkit-text-size-adjust: 100%;
 }
@@ -22,21 +26,106 @@
 body,
 h1,
 h2,
+h3,
 p {
   margin: 0;
 }
 
 h1,
-h2 {
+h2,
+h3 {
   font-family: var(--display);
   font-weight: 600;
   line-height: 1.2;
   text-wrap: balance;
 }
 
+h1 {
+  font-size: 2.1rem;
+}
+
+a {
+  color: var(--ember);
+}
+
+/* Padding keeps text clear of the notch, the Home bar and the tabs. */
+.page {
+  max-width: 34rem;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: calc(24px + env(safe-area-inset-top)) var(--side) calc(28px + env(safe-area-inset-bottom));
+}
+
+.page:has(+ .tabs) {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+.page:has(+ .tabs) h1 {
+  margin-bottom: 20px;
+}
+
+.tabs {
+  position: fixed;
+  inset: auto 0 0;
+  display: flex;
+  padding: 0 var(--side) env(safe-area-inset-bottom);
+  border-top: 1px solid var(--edge);
+  background: var(--panel);
+}
+
+.tabs button {
+  flex: 1;
+  min-height: 58px;
+  border: 0;
+  border-radius: 0;
+  color: var(--muted);
+}
+
+.tabs button[aria-current] {
+  box-shadow: inset 0 3px var(--ember);
+  color: var(--parchment);
+}
+
+.save-failed {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding: calc(12px + env(safe-area-inset-top)) var(--side) 12px;
+  background: var(--spark);
+  color: var(--night);
+}
+
+.ready {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+}
+
+.area-check {
+  display: grid;
+  gap: 16px;
+}
+
+.quest-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quest-list li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--edge);
+}
+
+.quest-list .quest-edge {
+  color: var(--muted);
+}
+
 /* The app never relies on movement, so it can all be switched off. */
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     animation: none !important;
     transition: none !important;
   }

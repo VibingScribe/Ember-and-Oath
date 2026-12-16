@@ -1,39 +1,121 @@
-/**
- * Camp, the home screen. In Milestone 0 it is a placeholder that proves the app
- * installs, loads its content and opens offline. Quests arrive in Milestone 1.
- */
+/** Camp, the home screen: how the week is going, and the one quest to do next. */
+import { ScreenTitle } from '../../components/controls.tsx';
+import { QuestList } from '../../components/QuestList.tsx';
 import { gameData } from '../../data/gameData.ts';
-import { isOnHomeScreen, useOfflineReady } from '../../data/installState.ts';
+import type { SaveData, SessionKind } from '../../data/saveSchema.ts';
+import type { Day } from '../../engine/days.ts';
+import { planMinutes, planTraining } from '../../engine/planner.ts';
+import { backupIsDue, soreToday } from '../../engine/saveChanges.ts';
+import { trainedOn, weekProgress } from '../../engine/week.ts';
 import { CampScene } from './CampScene.tsx';
 import './camp.css';
 
-/** Shows the ruined camp, what is coming, and whether the phone is ready to go offline. */
-export function CampScreen() {
-  const offlineReady = useOfflineReady();
-  const installed = isOnHomeScreen();
-  const exerciseCount = gameData.nodes.reduce((total, skill) => total + skill.options.length, 0);
+export interface CampProps {
+  save: SaveData;
+  today: Day;
+  onPrepare: (kind: SessionKind) => void;
+  onResume: () => void;
+  onOpenSettings: () => void;
+}
 
+export function CampScreen(props: CampProps) {
+  const { save, today } = props;
   return (
     <main className="camp">
       <CampScene />
       <div className="camp-body">
-        <h1>Ember &amp; Oath</h1>
-        <p className="camp-intro">The camp lies in ruins, but one ember still glows.</p>
-
-        <section className="camp-panel" aria-labelledby="road-heading">
-          <h2 id="road-heading">The road ahead</h2>
-          <p>
-            {gameData.nodes.length} skills and {exerciseCount} exercises are packed and ready. Your first quest
-            arrives in the next update.
-          </p>
-        </section>
-
-        <section className="camp-panel" aria-labelledby="phone-heading">
-          <h2 id="phone-heading">Your phone</h2>
-          <p>{installed ? '✓ Opened from your Home Screen' : '○ Open in a browser. Add it to your Home Screen.'}</p>
-          <p role="status">{offlineReady ? '✓ Ready to open offline' : '○ Saving for offline use…'}</p>
-        </section>
+        <ScreenTitle>{save.profile.name ? `${save.profile.name}’s camp` : 'Your camp'}</ScreenTitle>
+        <WeekCount save={save} today={today} />
+        <TodayCard {...props} />
+        {backupIsDue(gameData, save, today) && (
+          <section className="camp-panel">
+            <h2>Time for a backup</h2>
+            <p>Your progress is stored only on this phone. A fresh backup keeps it safe.</p>
+            <button type="button" onClick={props.onOpenSettings}>
+              Open Settings
+            </button>
+          </section>
+        )}
       </div>
     </main>
+  );
+}
+
+/** Sessions this week as small fires, with the same count in words. */
+function WeekCount({ save, today }: { save: SaveData; today: Day }) {
+  const { goal, done } = weekProgress(gameData, save.weeks, save.events, today);
+  return (
+    <p className="week-count">
+      <span aria-hidden="true">
+        {Array.from({ length: Math.max(goal, done) }, (_, index) => (
+          <i key={index} className={index < done ? 'lit' : undefined} />
+        ))}
+      </span>
+      {done} of {goal} {goal === 1 ? 'session' : 'sessions'} this week
+    </p>
+  );
+}
+
+/** Today's main card. It shows exactly one of: resume, done for today, goal met, or the quest that is due. */
+function TodayCard({ save, today, onPrepare, onResume }: CampProps) {
+  const { profile, weeks, events } = save;
+  if (save.session) {
+    return (
+      <section className="camp-panel">
+        <h2>Your quest is waiting</h2>
+        <p>Everything so far is saved. Pick up where you left off.</p>
+        <button type="button" className="primary" onClick={onResume}>
+          Resume quest
+        </button>
+      </section>
+    );
+  }
+
+  const rest = (title: string, message: string, extra: string) => (
+    <section className="camp-panel">
+      <h2>{title}</h2>
+      <p>{message}</p>
+      <button type="button" className="primary" onClick={() => onPrepare('recovery')}>
+        Recovery quest
+      </button>
+      <button type="button" className="quiet" onClick={() => onPrepare('training')}>
+        {extra}
+      </button>
+    </section>
+  );
+  if (trainedOn(events, today)) {
+    return rest('Today’s training is done', 'Rest is how you get stronger.', 'Log extra training');
+  }
+  const progress = weekProgress(gameData, weeks, events, today);
+  if (progress.done >= progress.goal) {
+    return rest('This week’s goal is met', 'Recovery is part of training. Enjoy it.', 'Train anyway');
+  }
+
+  const sore = soreToday(save, today);
+  const { plan, messages } = planTraining({ data: gameData, profile, weeks, events, sore, today });
+  return (
+    <section className="camp-panel">
+      <h2>{plan ? `Today’s quest: ${plan.type}` : 'A day of rest'}</h2>
+      {plan && <p className="hint">About {planMinutes(gameData, plan)} min</p>}
+      {messages.map((message) => (
+        <p key={message} className="note">
+          {message}
+        </p>
+      ))}
+      <button type="button" className="primary" onClick={() => onPrepare(plan ? 'training' : 'recovery')}>
+        {plan ? 'Start quest' : 'Recovery quest'}
+      </button>
+      <div className="button-row">
+        <button type="button" onClick={() => onPrepare('short')}>
+          Short quest
+        </button>
+        {plan && (
+          <button type="button" onClick={() => onPrepare('recovery')}>
+            Recovery
+          </button>
+        )}
+      </div>
+      {plan && <QuestList plan={plan} sore={sore} />}
+    </section>
   );
 }

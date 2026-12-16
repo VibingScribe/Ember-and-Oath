@@ -1,0 +1,256 @@
+/* Buttons, switches, choices and panels shared by every screen. Nothing to tap is under 44 points tall. */
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 10px 18px;
+  border: 1px solid var(--edge-strong);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--parchment);
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+button.primary {
+  width: 100%;
+  min-height: 56px;
+  border-color: transparent;
+  background: var(--ember);
+  color: var(--night);
+  font-size: 1.1rem;
+}
+
+button.quiet {
+  border-color: transparent;
+  color: var(--ember);
+}
+
+button:active {
+  opacity: 0.75;
+}
+
+button:disabled {
+  border-color: var(--edge);
+  background: transparent;
+  color: var(--muted);
+  opacity: 0.7;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--spark);
+  outline-offset: 2px;
+}
+
+h1:focus {
+  outline: none;
+}
+
+.button-row {
+  display: flex;
+  gap: 10px;
+}
+
+.button-row > * {
+  flex: 1;
+}
+
+.button-stack {
+  display: grid;
+  gap: 10px;
+}
+
+small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 52px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--edge);
+}
+
+.switch input {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 32px;
+  margin: 0;
+  appearance: none;
+  border: 2px solid var(--edge-strong);
+  border-radius: 16px;
+  background: var(--night);
+  transition: background 0.15s;
+}
+
+.switch input::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: transform 0.15s;
+}
+
+.switch input:checked {
+  border-color: var(--ember);
+  background: var(--ember);
+}
+
+.switch input:checked::after {
+  background: var(--night);
+  transform: translateX(20px);
+}
+
+.choices {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choices legend {
+  padding: 0 0 8px;
+  font-weight: 600;
+}
+
+.choices > div {
+  display: flex;
+  gap: 8px;
+}
+
+.choices-stack > div {
+  flex-direction: column;
+}
+
+.choices-row label {
+  flex: 1;
+}
+
+.choices label {
+  position: relative;
+  display: block;
+}
+
+.choices input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+}
+
+.choices label > span {
+  display: block;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 1px solid var(--edge-strong);
+  border-radius: 12px;
+}
+
+.choices-row label > span {
+  padding-inline: 6px;
+  text-align: center;
+}
+
+.choices input:checked + span {
+  border-color: var(--ember);
+  background: var(--lit);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--ember);
+}
+
+.choices input:checked + span::before {
+  content: '✓ ';
+  content: '✓ ' / ''; /* the empty part keeps VoiceOver from reading the tick; older iPhones use the line above */
+  color: var(--ember);
+}
+
+.choices input:focus-visible + span {
+  outline: 3px solid var(--spark);
+  outline-offset: 2px;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.stepper button {
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.stepper output {
+  flex: 1;
+  font-family: var(--display);
+  font-size: 1.6rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.sheet {
+  width: 100%;
+  max-width: 34rem;
+  max-height: 88dvh;
+  margin: auto auto 0;
+  padding: 24px 20px calc(20px + env(safe-area-inset-bottom));
+  border: 0;
+  border-top: 2px solid var(--ember);
+  border-radius: 20px 20px 0 0;
+  background: var(--panel);
+  color: var(--parchment);
+  overscroll-behavior: contain;
+}
+
+.sheet::backdrop {
+  background: rgb(8 8 20 / 72%);
+}
+
+.sheet h2 {
+  margin-bottom: 8px;
+  font-size: 1.5rem;
+}
+
+.sheet > * + h3,
+.sheet > * + p,
+.sheet > * + div,
+.sheet > * + fieldset {
+  margin-top: 16px;
+}
+
+/* A message the player should not miss. The icon and border carry the meaning as well as the color. */
+.note p + p {
+  margin-top: 10px;
+}
+
+.note {
+  padding: 12px 14px;
+  border-left: 4px solid var(--ember);
+  border-radius: 4px 10px 10px 4px;
+  background: var(--lit);
+}

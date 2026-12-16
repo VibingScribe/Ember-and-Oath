@@ -1,43 +1,55 @@
-/* Layout for the Camp screen. Padding keeps text clear of the notch and Home bar. */
-.camp {
-  display: flex;
-  flex-direction: column;
-  min-height: 100dvh;
-}
-
+/* Camp: the scene across the top, then the week and today's quest. */
 .camp-scene {
   display: block;
   width: 100%;
-  height: clamp(220px, 42dvh, 380px);
+  height: clamp(180px, 30dvh, 300px);
 }
 
 .camp-body {
-  flex: 1;
-  width: 100%;
   max-width: 34rem;
   margin: 0 auto;
-  padding: 20px max(20px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom))
-    max(20px, env(safe-area-inset-left));
-}
-
-.camp h1 {
-  font-size: 2.25rem;
-}
-
-.camp h2 {
-  margin-bottom: 4px;
-  color: var(--ember);
-  font-size: 1.25rem;
-}
-
-.camp-intro {
-  margin: 6px 0 20px;
-  color: var(--muted);
+  padding: 16px var(--side) calc(96px + env(safe-area-inset-bottom));
 }
 
 .camp-panel {
-  padding: 16px 0;
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 20px;
   border-top: 1px solid var(--edge);
+}
+
+.camp-panel h2 {
+  color: var(--ember);
+  font-size: 1.45rem;
+}
+
+.week-count {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  color: var(--muted);
+}
+
+.week-count span {
+  display: flex;
+  gap: 6px;
+}
+
+/* A small flame for each session: an outline until it is earned, then filled. */
+.week-count i {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--edge-strong);
+  border-radius: 50% 0 50% 50%;
+  transform: rotate(-45deg);
+}
+
+.week-count i.lit {
+  border-color: var(--ember);
+  background: var(--ember);
+  box-shadow: 0 0 10px var(--ember);
 }
 
 .camp-glow,

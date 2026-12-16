@@ -1,0 +1,64 @@
+/* Settings sections and the fields they share with first launch. */
+.settings-section {
+  padding: 24px 0;
+  border-top: 1px solid var(--edge);
+}
+
+.settings-section > * + *,
+.setup-body > * + * {
+  margin-top: 12px;
+}
+
+.settings-section h2 {
+  color: var(--ember);
+  font-size: 1.35rem;
+}
+
+.settings-section h3,
+.setup-body h3 {
+  margin-top: 24px;
+  font-size: 1.1rem;
+}
+
+.hint {
+  color: var(--muted);
+}
+
+details {
+  border-bottom: 1px solid var(--edge);
+}
+
+summary {
+  min-height: 52px;
+  padding: 13px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+summary small {
+  display: inline;
+  margin-left: 10px;
+}
+
+details .switch {
+  padding-left: 16px;
+}
+
+.text-field {
+  display: block;
+  font-weight: 600;
+}
+
+.text-field input {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 6px;
+  padding: 10px 14px;
+  border: 1px solid var(--edge-strong);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--parchment);
+  font: inherit;
+  font-weight: 400;
+}

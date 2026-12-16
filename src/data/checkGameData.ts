@@ -17,6 +17,7 @@ export function checkGameData(raw: unknown): string[] {
     ...findRepeatedIds(data),
     ...checkSkills(data),
     ...checkExercises(data),
+    ...checkRoutines(data),
     ...checkSafeFallback(data),
     ...checkRules(data),
   ];
@@ -24,7 +25,10 @@ export function checkGameData(raw: unknown): string[] {
 
 /** Every ID must be unique across the whole file, so saved progress is never ambiguous. */
 function findRepeatedIds(data: GameData): string[] {
-  const lists = [data.branches, data.injuries, data.limits, data.gear, data.nodes, data.camp, data.loot];
+  const lists = [
+    data.branches, data.injuries, data.limits, data.gear, data.nodes, data.camp, data.loot,
+    data.routines.warmup, data.routines.cooldown,
+  ];
   const ids = [...lists.flat(), ...data.nodes.flatMap((skill) => skill.options)].map((entry) => entry.id);
   const repeated = new Set(ids.filter((id, index) => ids.indexOf(id) !== index));
   return [...repeated].map((id) => `ID "${id}" is used more than once`);
@@ -71,6 +75,32 @@ function checkExercises(data: GameData): string[] {
   return problems;
 }
 
+/** Warm-up and cooldown moves must use real tags, fill their minutes, and never run out completely. */
+function checkRoutines(data: GameData): string[] {
+  const injuries = data.injuries.map((entry) => entry.id);
+  const everything = { injuries, limits: data.limits.map((entry) => entry.id), gear: [], switchedOff: [] };
+  const { warmupMinutes, cooldownMinutes } = data.rules.schedule;
+  const routines = [
+    { name: 'Warm-up', moves: data.routines.warmup, minutes: warmupMinutes },
+    { name: 'Cooldown', moves: data.routines.cooldown, minutes: cooldownMinutes },
+  ];
+  return routines.flatMap(({ name, moves, minutes }) => {
+    const problems: string[] = [];
+    for (const move of moves) {
+      for (const tag of move.stresses) {
+        if (!injuries.includes(tag)) problems.push(`${move.id}: unknown injury tag "${tag}"`);
+      }
+    }
+    if (moves.reduce((total, move) => total + move.seconds, 0) < minutes * 60) {
+      problems.push(`${name} moves do not fill ${minutes} minutes`);
+    }
+    if (!moves.some((move) => isAvailable(move, everything))) {
+      problems.push(`${name} has no move left when every injury and limit is switched on`);
+    }
+    return problems;
+  });
+}
+
 /** Whatever is switched on, the player must always have one level 1 Mobility exercise. */
 function checkSafeFallback(data: GameData): string[] {
   const injuries = data.injuries.map((entry) => entry.id);
@@ -96,6 +126,10 @@ function checkRules(data: GameData): string[] {
   }
   if (schedule.defaultMinutes < schedule.minMinutes || schedule.defaultMinutes > schedule.maxMinutes) {
     problems.push('The default number of minutes is outside the allowed range');
+  }
+  const exerciseIds = data.nodes.flatMap((skill) => skill.options.map((exercise) => exercise.id));
+  for (const id of schedule.recoveryExercises) {
+    if (!exerciseIds.includes(id)) problems.push(`The recovery list has an unknown exercise "${id}"`);
   }
   if (chapter.successfulWeeksNeeded > chapter.weeks) problems.push('A chapter needs more weeks than it has');
   for (let face = 1; face <= loot.die; face += 1) {

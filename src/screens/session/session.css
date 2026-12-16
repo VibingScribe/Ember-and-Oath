@@ -1,0 +1,110 @@
+/* The quest screens. Everything sits in one column with large targets, for use at arm's length. */
+.session {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Stays at the top while the screen scrolls, so This hurts is always in view and never covers another button. */
+.session-bar {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: calc(-24px - env(safe-area-inset-top)) calc(-1 * var(--side)) 0;
+  padding: calc(12px + env(safe-area-inset-top)) var(--side) 8px;
+  background: var(--night);
+}
+
+.session-bar p {
+  flex: 1;
+}
+
+.session-bar button {
+  padding-inline: 14px;
+}
+
+.session-bar .hurts {
+  border: 2px solid var(--parchment);
+}
+
+.session h1 {
+  font-size: 2.1rem;
+}
+
+.ring {
+  position: relative;
+  width: min(60vw, 25dvh, 240px);
+  margin: 4px auto;
+}
+
+.ring svg {
+  display: block;
+  transform: rotate(-90deg);
+}
+
+.ring circle {
+  fill: none;
+  stroke-width: 7;
+}
+
+.ring-track {
+  stroke: var(--edge);
+}
+
+.ring-fire {
+  stroke: var(--ember);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.25s linear;
+}
+
+.ring p {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  color: var(--muted);
+  text-align: center;
+}
+
+.ring span {
+  color: var(--parchment);
+  font-family: var(--display);
+  font-size: clamp(2.2rem, 6.5dvh, 3.2rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.set-logger {
+  display: grid;
+  gap: 20px;
+  padding: 20px 0;
+}
+
+.set-logger > p {
+  color: var(--muted);
+  text-align: center;
+}
+
+.set-logger > p::first-letter,
+.ring p::first-letter {
+  text-transform: capitalize;
+}
+
+button.swap-choice {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.done-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.done-list li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--edge);
+}

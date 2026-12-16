@@ -21,3 +21,14 @@ One line per decision, newest last.
 - 2026-12-15: Owner: the Watchtower lights up routes and reach, and grows grander with progress; details at Milestone 5.
 - 2026-12-15: Owner: soreness lasts for that day only, holds targets for that area, and is treated as pain when the player is unsure.
 - 2026-12-15: The repository moved to a new GitHub username and its early commits were rewritten to match; the app's address changed with it.
+- 2026-12-16: Owner: started Milestone 1 with the warm-up moves and missing rules from the Milestone 1 draft.
+- 2026-12-16: Short sessions skip muscle groups that are resting and train the next ones; Mobility fills only turns no strength group can use, so strength days stay strength days.
+- 2026-12-16: No exercise appears twice in one session, so a session can be shorter than planned when much is resting.
+- 2026-12-16: Once the weekly goal is met, Camp offers recovery first and "Train anyway" second, even if a short Mobility quest left a turn unused.
+- 2026-12-16: If the type due today has nothing safe, the other type takes its place; if neither is possible, it is a day of rest.
+- 2026-12-16: The first save format (version 1) holds the profile, weekly goals, today's soreness, the open session and the session log; progress and wallet join it in Milestones 2 and 3.
+- 2026-12-16: The health question at first launch is never saved.
+- 2026-12-16: A quest left open overnight is closed the next day and keeps whatever was done.
+- 2026-12-16: A session counts when at least one set is logged or pain is reported; one with nothing done is dropped without comment.
+- 2026-12-16: "This hurts" and "Did anything hurt?" appear in every kind of quest, not only strength days.
+- 2026-12-16: Zod's small version now ships in the app, because backup files must be checked on the phone before they replace anything.
