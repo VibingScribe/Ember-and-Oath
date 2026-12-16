@@ -57,6 +57,11 @@ describe('Part A: data', () => {
   });
 });
 
+test('Lowering-only push-up is hidden by the Knee switch, because the knees help you back up', () => {
+  const lowering = exercises.find((exercise) => exercise.id === 'negative-pushup')!;
+  expect(isAvailable(lowering, { injuries: ['knee'], limits: [], gear: [], switchedOff: [] })).toBe(false);
+});
+
 describe('Build check', () => {
   /** Copies the real data, breaks one thing, and returns what the check reports. */
   function problemsAfter(breakIt: (copy: GameData) => void): string {

@@ -326,7 +326,8 @@
             "shoulder",
             "elbow",
             "wrist",
-            "lower_back"
+            "lower_back",
+            "knee"
           ],
           "gear": [],
           "floor": true,

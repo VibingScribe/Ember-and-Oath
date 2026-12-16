@@ -14,3 +14,8 @@ One line per decision, newest last.
 - 2026-12-15: Owner: a short quest uses the strength or endurance turn that matches the workout completed.
 - 2026-12-15: Owner: when no swap exists, show a day-of-rest message that gives recovery or injury as the reason, whichever fits best.
 - 2026-12-15: Owner: the full star map is always visible, with skills locked by progression; the Watchtower adds to it.
+- 2026-12-15: Owner: Milestone 0 phone check passed.
+- 2026-12-15: Owner: Lowering-only push-up gets a Knee tag, because the knees take strain getting back up.
+- 2026-12-15: Owner: when a muscle group has no safe exercise, only that group rests, not the whole day.
+- 2026-12-15: Owner: pain in an area leaves its exercises out; soreness keeps them, with a caution.
+- 2026-12-15: Owner: the Watchtower lights up routes and reach, and grows grander with progress; details at Milestone 5.

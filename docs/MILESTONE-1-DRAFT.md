@@ -1,18 +1,31 @@
 # Milestone 1 draft: warm-up, cooldown and missing rules
 
-**Status: draft for the owner to approve. Nothing here is in the app yet.** Like the exercises, these moves and tags are cautious design choices that no trainer or physical therapist has reviewed.
+**Status: the owner has approved the points marked "Owner" below. The rest is a draft to confirm when Milestone 1 starts. Nothing here is in the app yet.** Like the exercises, these moves and tags are cautious design choices that no trainer or physical therapist has reviewed.
 
 ## Warm-up and cooldown
 
 Moves are in `content/drafts/warmup-cooldown.json`: 12 warm-up and 6 cooldown moves, 30 seconds each, all standing or seated with no gear. They use the same injury tags as exercises, so one switch affects everything.
 
-1. **Before a session** the app asks, "Anything sore or hurting today?" with **No** or a list of body areas. Choosing an area turns on that injury switch and rebuilds today's quest.
+1. **Before a session** the app asks, "Anything sore or hurting today?" with **No** or a list of body areas. For each area the player picks **Sore** or **Pain** (see below), and today's quest is rebuilt.
 2. **Warm-up** (strength days) uses the first 6 suitable moves in order. If fewer are suitable, they repeat to fill the 3 minutes.
 3. **This hurts** is on every warm-up and cooldown move. It stops the move, switches it off, asks about an injury switch, then rebuilds the rest of the session.
 4. **Cooldown** uses the first 4 suitable moves, then asks, "Did anything hurt?"
 5. Switches stay on until the player turns them off in Settings. Pain reports never cost rewards.
 
+## Soreness and pain
+
+**Owner:** pain leaves the exercise out; soreness keeps it, with a caution.
+
+| Answer | Exercises that stress that area | How long it lasts |
+|---|---|---|
+| **Pain** | Left out everywhere, by turning on the injury switch | Until the player turns it off |
+| **Sore** | Still offered, with "Your shoulder is sore. Go gently, and stop if it turns into pain." | That day only |
+
+Suggested details: for a sore area, offer an exercise that avoids it first when there is one, and do not raise its target that day. If the player is unsure which to pick, treat it as pain. Neither answer costs rewards.
+
 ## When there is nothing to swap to
+
+**Owner:** when a muscle group has no safe exercise, only that group rests. The rest of the session goes ahead.
 
 | Situation | Message | What happens |
 |---|---|---|
@@ -49,10 +62,4 @@ If an injury and recovery both apply, the injury message is shown.
 ## Star map and Watchtower (Milestones 2 and 5)
 
 - The whole star map is always visible. Skills stay locked until the skill before them is mastered, never by XP or Embers.
-- Suggested Watchtower effect: light the routes on the map, showing how far along each path the player is and what is left.
-
-## Questions for the owner
-
-1. Should **Lowering-only push-up** get a Knee tag? Its instructions use the knees to get up. Push level 4 stays reachable through the regular push-up.
-2. When one muscle group has no safe exercise, should only that group rest (recommended), or the whole day?
-3. Does the Watchtower suggestion match what you pictured?
+- **Owner:** the Watchtower lights up the routes and shows how far the player has reached. It grows in design and brilliance as new heights are reached. Details to be discussed at Milestone 5.
