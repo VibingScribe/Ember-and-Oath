@@ -1,0 +1,29 @@
+# Built or downloaded files
+node_modules/
+dist/
+dev-dist/
+test-results/
+playwright-report/
+blob-report/
+*.tsbuildinfo
+*.log
+
+# Secrets and personal files: this repository is public
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.mobileprovision
+.npmrc
+*backup*.json
+/private/
+
+# Settings that belong to one computer
+.claude/settings.local.json
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+/.claude/launch.json

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Stops a commit that would publish a key, an email address or a personal path.
+PATH="$PATH:/c/Program Files/nodejs"
+exec node scripts/privacy-scan.ts

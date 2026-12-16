@@ -1,0 +1,52 @@
+/* Layout for the Camp screen. Padding keeps text clear of the notch and Home bar. */
+.camp {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.camp-scene {
+  display: block;
+  width: 100%;
+  height: clamp(220px, 42dvh, 380px);
+}
+
+.camp-body {
+  flex: 1;
+  width: 100%;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 20px max(20px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
+}
+
+.camp h1 {
+  font-size: 2.25rem;
+}
+
+.camp h2 {
+  margin-bottom: 4px;
+  color: var(--ember);
+  font-size: 1.25rem;
+}
+
+.camp-intro {
+  margin: 6px 0 20px;
+  color: var(--muted);
+}
+
+.camp-panel {
+  padding: 16px 0;
+  border-top: 1px solid var(--edge);
+}
+
+.camp-glow,
+.camp-ember {
+  animation: breathe 4s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.55;
+  }
+}

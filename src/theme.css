@@ -1,0 +1,43 @@
+/* Colors, type and page basics shared by every screen. */
+:root {
+  --night: #12142b;
+  --dusk: #4a2b4f;
+  --ember: #ff9a52;
+  --parchment: #f6ead2;
+  --muted: #cfc3d6;
+  --panel: #1d1c38;
+  --edge: #57496f;
+  --display: ui-serif, 'New York', Georgia, serif;
+  color-scheme: dark;
+  background: var(--night);
+  color: var(--parchment);
+  font: 1.0625rem/1.5 -apple-system, system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1,
+h2 {
+  font-family: var(--display);
+  font-weight: 600;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+/* The app never relies on movement, so it can all be switched off. */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

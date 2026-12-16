@@ -1,0 +1,2280 @@
+{
+  "version": 1,
+  "branches": [
+    {
+      "id": "push",
+      "name": "Push",
+      "title": "Shieldbearer",
+      "kind": "strength"
+    },
+    {
+      "id": "pull",
+      "name": "Pull",
+      "title": "Archer",
+      "kind": "strength"
+    },
+    {
+      "id": "legs",
+      "name": "Legs",
+      "title": "Mountaineer",
+      "kind": "strength"
+    },
+    {
+      "id": "core",
+      "name": "Core",
+      "title": "Sentinel",
+      "kind": "strength"
+    },
+    {
+      "id": "endurance",
+      "name": "Endurance",
+      "title": "Pathfinder",
+      "kind": "endurance"
+    },
+    {
+      "id": "mobility",
+      "name": "Mobility",
+      "title": "Windwalker",
+      "kind": "mobility"
+    }
+  ],
+  "injuries": [
+    {
+      "id": "neck",
+      "label": "Neck"
+    },
+    {
+      "id": "shoulder",
+      "label": "Shoulder"
+    },
+    {
+      "id": "elbow",
+      "label": "Elbow"
+    },
+    {
+      "id": "wrist",
+      "label": "Wrist or hand"
+    },
+    {
+      "id": "lower_back",
+      "label": "Lower back"
+    },
+    {
+      "id": "hip",
+      "label": "Hip"
+    },
+    {
+      "id": "knee",
+      "label": "Knee"
+    },
+    {
+      "id": "ankle",
+      "label": "Ankle or foot"
+    }
+  ],
+  "limits": [
+    {
+      "id": "no_impact",
+      "label": "No jumping or running"
+    },
+    {
+      "id": "no_floor",
+      "label": "No getting down to the floor"
+    }
+  ],
+  "gear": [
+    {
+      "id": "band",
+      "label": "Resistance band"
+    },
+    {
+      "id": "pullup_bar",
+      "label": "Securely mounted pull-up bar"
+    },
+    {
+      "id": "smooth_floor",
+      "label": "Smooth floor and a towel"
+    },
+    {
+      "id": "bike",
+      "label": "Bike"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "push-1",
+      "branch": "push",
+      "level": 1,
+      "title": "Wall push",
+      "path": null,
+      "requires": [],
+      "motions": [
+        "horizontal push"
+      ],
+      "muscles": [
+        "chest",
+        "shoulders",
+        "triceps"
+      ],
+      "options": [
+        {
+          "id": "wall-pushup",
+          "name": "Wall push-up",
+          "metric": "reps",
+          "sets": 2,
+          "start": 8,
+          "clear": 14,
+          "step": 2,
+          "perSide": false,
+          "stresses": [
+            "shoulder",
+            "elbow",
+            "wrist"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": false,
+          "how": "Hands on a wall at chest height, feet a step back. Lower your chest toward the wall, then press away. Keep your body in one straight line."
+        },
+        {
+          "id": "wall-pushup-narrow",
+          "name": "Close-hand wall push-up",
+          "metric": "reps",
+          "sets": 2,
+          "start": 6,
+          "clear": 12,
+          "step": 2,
+          "perSide": false,
+          "stresses": [
+            "shoulder",
+            "elbow",
+            "wrist"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": false,
+          "how": "Same as a wall push-up with hands under your chest and elbows close to your ribs."
+        }
+      ]
+    },
+    {
+      "id": "push-2",
+      "branch": "push",
+      "level": 2,
+      "title": "Incline push",
+      "path": null,
+      "requires": [
+        "push-1"
+      ],
+      "motions": [
+        "horizontal push"
+      ],
+      "muscles": [
+        "chest",
+        "shoulders",
+        "triceps"
+      ],
+      "options": [
+        {
+          "id": "counter-pushup",
+          "name": "Counter push-up",
+          "metric": "reps",
+          "sets": 3,
+          "start": 6,
+          "clear": 12,
+          "step": 1,
+          "perSide": false,
+          "stresses": [
+            "shoulder",
+            "elbow",
+            "wrist"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": false,
+          "how": "Hands on a heavy, fixed surface about waist high, such as a kitchen counter. Lower your chest to the edge, then press up."
+        },
+        {
+          "id": "counter-pushup-slow",
+          "name": "Slow counter push-up",
+          "metric": "reps",
+          "sets": 3,
+          "start": 4,
+          "clear": 8,
+          "step": 1,
+          "perSide": false,
+          "stresses": [
+            "shoulder",
+            "elbow",
+            "wrist"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": false,
+          "how": "A counter push-up with a three-second lowering phase."
+        }
+      ]
+    },
+    {
+      "id": "push-3",
+      "branch": "push",
+      "level": 3,
+      "title": "Low push",
+      "path": null,
+      "requires": [
+        "push-2"
+      ],
+      "motions": [
+        "horizontal push"
+      ],
+      "muscles": [
+        "chest",
+        "shoulders",
+        "triceps"
+      ],
+      "options": [
+        {
+          "id": "knee-pushup",
+          "name": "Knee push-up",
+          "metric": "reps",
+          "sets": 3,
+          "start": 5,
+          "clear": 12,
+          "step": 1,
+          "perSide": false,
+          "stresses": [
+            "shoulder",
+            "elbow",
+            "wrist",
+            "knee"
+          ],
+          "gear": [],
+          "floor": true,
+          "impact": false,
+          "how": "Knees on a folded towel, hands under your shoulders. Keep a straight line from head to knees as you lower and press."
+        },
+        {
+          "id": "low-incline-pushup",
+          "name": "Low incline push-up",
+          "metric": "reps",
+          "sets": 3,
+          "start": 5,
+          "clear": 12,
+          "step": 1,
+          "perSide": false,
+          "stresses": [
+            "shoulder",
+            "elbow",
+            "wrist"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": false,
+          "how": "Hands on a fixed surface about knee high, such as the second or third stair. Lower with control and press up."
+        }
+      ]
+    },
+    {
+      "id": "push-4a",
+      "branch": "push",
+      "level": 4,
+      "title": "Full push-up",
+      "path": "Strength",
+      "requires": [
+        "push-3"
+      ],
+      "motions": [
+        "horizontal push"
+      ],
+      "muscles": [
+        "chest",
+        "shoulders",
+        "triceps",
+        "abs"
+      ],
+      "options": [
+        {
+          "id": "full-pushup",
+          "name": "Push-up",
+          "metric": "reps",
+          "sets": 3,
+          "start": 3,
+          "clear": 10,
+          "step": 1,
+          "perSide": false,
+          "stresses": [
+            "shoulder",
+            "elbow",
+            "wrist",
+            "lower_back"
+          ],
+          "gear": [],
+          "floor": true,
+          "impact": false,
+          "how": "Hands under shoulders, legs straight. Lower until your elbows reach about 90 degrees, then press up without letting your hips sag."
+        },
+        {
+          "id": "negative-pushup",
+          "name": "Lowering-only push-up",
+          "metric": "reps",
+          "sets": 3,
+          "start": 3,
+          "clear": 8,
+          "step": 1,
+          "perSide": false,
+          "stresses": [
+            "shoulder",
+            "elbow",
+            "wrist",
+            "lower_back"
+          ],
+          "gear": [],
+          "floor": true,
+          "impact": false,
+          "how": "Start at the top of a push-up and take four seconds to lower to the floor. Use your knees to get back up."
+        }
+      ]
+    },
+    {
+      "id": "push-4b",
+      "branch": "push",
+      "level": 4,
+      "title": "Overhead press pattern",
+      "path": "Overhead",
+      "requires": [
+        "push-3"
+      ],
+      "motions": [
+        "vertical push"
+      ],
+      "muscles": [
+        "shoulders",
+        "triceps",
+        "upper back"
+      ],
+      "options": [
+        {
+          "id": "pike-hold-shift",
+          "name": "Counter pike press",
+          "metric": "reps",
+          "sets": 3,
+          "start": 4,
+          "clear": 10,
+          "step": 1,
+          "perSide": false,
+          "stresses": [
+            "shoulder",
+            "elbow",
+            "wrist",
+            "lower_back"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": false,
+          "how": "Hands on a fixed counter, hips pushed back and high. Bend your elbows to bring your head toward your hands, then press back."
+        },
+        {
+          "id": "band-overhead-press",
+          "name": "Band overhead press",
+          "metric": "reps",
+          "sets": 3,
+          "start": 6,
+          "clear": 12,
+          "step": 1,
+          "perSide": false,
+          "stresses": [
+            "shoulder",
+            "elbow",
+            "lower_back"
+          ],
+          "gear": [
+            "band"
+          ],
+          "floor": false,
+          "impact": false,
+          "how": "Stand on the band, hands at your shoulders. Press overhead without arching your back."
+        }
+      ]
+    },
+    {
+      "id": "pull-1",
+      "branch": "pull",
+      "level": 1,
+      "title": "Wake the upper back",
+      "path": null,
+      "requires": [],
+      "motions": [
+        "scapular retraction"
+      ],
+      "muscles": [
+        "upper back",
+        "rear shoulders"
+      ],
+      "options": [
+        {
+          "id": "seated-squeeze",
+          "name": "Seated shoulder-blade squeeze",
+          "metric": "reps",
+          "sets": 2,
+          "start": 8,
+          "clear": 14,
+          "step": 2,
+          "perSide": false,
+          "stresses": [
+            "shoulder"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": false,
+          "how": "Sit tall. Draw your shoulder blades back and down, hold for two seconds, then release."
+        },
+        {
+          "id": "prone-w",
+          "name": "Face-down W raise",
+          "metric": "reps",
+          "sets": 2,
+          "start": 6,
+          "clear": 12,
+          "step": 2,
+          "perSide": false,
+          "stresses": [
+            "shoulder",
+            "neck",
+            "lower_back"
+          ],
+          "gear": [],
+          "floor": true,
+          "impact": false,
+          "how": "Lie face down with elbows bent in a W. Lift your arms slightly by squeezing your shoulder blades. Look at the floor."
+        }
+      ]
+    },
+    {
+      "id": "pull-2",
+      "branch": "pull",
+      "level": 2,
+      "title": "Open the back",
+      "path": null,
+      "requires": [
+        "pull-1"
+      ],
+      "motions": [
+        "scapular retraction",
+        "shoulder overhead range"
+      ],
+      "muscles": [
+        "upper back",
+        "rear shoulders"
+      ],
+      "options": [
+        {
+          "id": "wall-angel",
+          "name": "Wall angel",
+          "metric": "reps",
+          "sets": 3,
+          "start": 6,
+          "clear": 12,
+          "step": 1,
+          "perSide": false,
+          "stresses": [
+            "shoulder"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": false,
+          "how": "Stand with your back on a wall. Slide your arms up and down the wall as far as you can without arching your back."
+        },
+        {
+          "id": "reverse-snow-angel",
+          "name": "Reverse snow angel",
+          "metric": "reps",
+          "sets": 3,
+          "start": 5,
+          "clear": 10,
+          "step": 1,
+          "perSide": false,
+          "stresses": [
+            "shoulder",
+            "neck",
+            "lower_back"
+          ],
+          "gear": [],
+          "floor": true,
+          "impact": false,
+          "how": "Lie face down. Sweep your straight arms from your sides toward overhead and back, keeping them just off the floor."
+        }
+      ]
+    },
+    {
+      "id": "pull-3",
+      "branch": "pull",
+      "level": 3,
+      "title": "Back endurance",
+      "path": null,
+      "requires": [
+        "pull-2"
+      ],
+      "motions": [
+        "scapular retraction",
+        "spinal extension"
+      ],
+      "muscles": [
+        "upper back",
+        "rear shoulders",
+        "lower back"
+      ],
+      "options": [
+        {
+          "id": "ytw",
+          "name": "Face-down Y-T-W",
+          "metric": "reps",
+          "sets": 3,
+          "start": 3,
+          "clear": 8,
+          "step": 1,
+          "perSide": false,
+          "stresses": [
+            "shoulder",
+            "neck",
+            "lower_back"
+          ],
+          "gear": [],
+          "floor": true,
+          "impact": false,
+          "how": "Lie face down. Lift your arms into a Y, then a T, then a W. All three together count as one rep."
+        },
+        {
+          "id": "bent-over-ytw",
+          "name": "Standing hinge Y-T-W",
+          "metric": "reps",
+          "sets": 3,
+          "start": 3,
+          "clear": 8,
+          "step": 1,
+          "perSide": false,
+          "stresses": [
+            "shoulder",
+            "lower_back",
+            "hip"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": false,
+          "how": "Push your hips back with a flat back and soft knees. Raise your arms into a Y, a T and a W. That is one rep."
+        }
+      ]
+    },
+    {
+      "id": "pull-4a",
+      "branch": "pull",
+      "level": 4,
+      "title": "Row",
+      "path": "Row",
+      "requires": [
+        "pull-3"
+      ],
+      "motions": [
+        "horizontal pull"
+      ],
+      "muscles": [
+        "lats",
+        "upper back",
+        "biceps"
+      ],
+      "options": [
+        {
+          "id": "band-row",
+          "name": "Band row",
+          "metric": "reps",
+          "sets": 3,
+          "start": 8,
+          "clear": 15,
+          "step": 1,
+          "perSide": false,
+          "stresses": [
+            "shoulder",
+            "elbow",
+            "wrist"
+          ],
+          "gear": [
+            "band"
+          ],
+          "floor": true,
+          "impact": false,
+          "how": "Sit with the band looped around your feet. Pull your hands to your ribs, pause, and return slowly."
+        },
+        {
+          "id": "floor-pull",
+          "name": "Sliding floor pull",
+          "metric": "reps",
+          "sets": 3,
+          "start": 4,
+          "clear": 10,
+          "step": 1,
+          "perSide": false,
+          "stresses": [
+            "shoulder",
+            "elbow",
+            "neck"
+          ],
+          "gear": [
+            "smooth_floor"
+          ],
+          "floor": true,
+          "impact": false,
+          "how": "Lie face down on a towel on a smooth, clean floor, arms ahead. Press your forearms down and drag your body forward."
+        }
+      ]
+    },
+    {
+      "id": "pull-4b",
+      "branch": "pull",
+      "level": 4,
+      "title": "Hang",
+      "path": "Hang",
+      "requires": [
+        "pull-3"
+      ],
+      "motions": [
+        "vertical pull",
+        "grip"
+      ],
+      "muscles": [
+        "lats",
+        "forearms",
+        "upper back"
+      ],
+      "options": [
+        {
+          "id": "dead-hang",
+          "name": "Dead hang",
+          "metric": "seconds",
+          "sets": 3,
+          "start": 10,
+          "clear": 30,
+          "step": 5,
+          "perSide": false,
+          "stresses": [
+            "shoulder",
+            "elbow",
+            "wrist"
+          ],
+          "gear": [
+            "pullup_bar"
+          ],
+          "floor": false,
+          "impact": false,
+          "how": "Hang from a securely mounted bar with your shoulders gently pulled down. Step down, never drop."
+        },
+        {
+          "id": "foot-assisted-hang-pull",
+          "name": "Foot-assisted pull-up",
+          "metric": "reps",
+          "sets": 3,
+          "start": 3,
+          "clear": 8,
+          "step": 1,
+          "perSide": false,
+          "stresses": [
+            "shoulder",
+            "elbow",
+            "wrist"
+          ],
+          "gear": [
+            "pullup_bar"
+          ],
+          "floor": false,
+          "impact": false,
+          "how": "Hold the mounted bar with one foot on a sturdy chair. Use your leg only as much as you need while you pull up."
+        }
+      ]
+    },
+    {
+      "id": "legs-1",
+      "branch": "legs",
+      "level": 1,
+      "title": "Rise",
+      "path": null,
+      "requires": [],
+      "motions": [
+        "squat",
+        "hip extension"
+      ],
+      "muscles": [
+        "quads",
+        "glutes"
+      ],
+      "options": [
+        {
+          "id": "sit-to-stand",
+          "name": "Sit-to-stand",
+          "metric": "reps",
+          "sets": 2,
+          "start": 8,
+          "clear": 14,
+          "step": 2,
+          "perSide": false,
+          "stresses": [
+            "knee",
+            "hip"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": false,
+          "how": "Sit on a sturdy chair against a wall. Stand up without using your hands, then sit down slowly."
+        },
+        {
+          "id": "glute-bridge",
+          "name": "Glute bridge",
+          "metric": "reps",
+          "sets": 2,
+          "start": 8,
+          "clear": 16,
+          "step": 2,
+          "perSide": false,
+          "stresses": [
+            "hip",
+            "lower_back"
+          ],
+          "gear": [],
+          "floor": true,
+          "impact": false,
+          "how": "Lie on your back with knees bent. Press through your heels to lift your hips, squeeze, then lower."
+        }
+      ]
+    },
+    {
+      "id": "legs-2",
+      "branch": "legs",
+      "level": 2,
+      "title": "Squat",
+      "path": null,
+      "requires": [
+        "legs-1"
+      ],
+      "motions": [
+        "squat",
+        "hip extension"
+      ],
+      "muscles": [
+        "quads",
+        "glutes",
+        "hamstrings"
+      ],
+      "options": [
+        {
+          "id": "bodyweight-squat",
+          "name": "Bodyweight squat",
+          "metric": "reps",
+          "sets": 3,
+          "start": 8,
+          "clear": 15,
+          "step": 1,
+          "perSide": false,
+          "stresses": [
+            "knee",
+            "hip",
+            "ankle"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": false,
+          "how": "Feet about shoulder width. Sit back and down as far as you can with heels flat, then stand."
+        },
+        {
+          "id": "marching-bridge",
+          "name": "Marching glute bridge",
+          "metric": "reps",
+          "sets": 3,
+          "start": 5,
+          "clear": 10,
+          "step": 1,
+          "perSide": true,
+          "stresses": [
+            "hip",
+            "lower_back"
+          ],
+          "gear": [],
+          "floor": true,
+          "impact": false,
+          "how": "Hold a glute bridge and lift one foot at a time without letting your hips drop."
+        }
+      ]
+    },
+    {
+      "id": "legs-3",
+      "branch": "legs",
+      "level": 3,
+      "title": "Single-leg control",
+      "path": null,
+      "requires": [
+        "legs-2"
+      ],
+      "motions": [
+        "lunge",
+        "hinge",
+        "balance"
+      ],
+      "muscles": [
+        "quads",
+        "glutes",
+        "hamstrings"
+      ],
+      "options": [
+        {
+          "id": "reverse-lunge",
+          "name": "Reverse lunge",
+          "metric": "reps",
+          "sets": 3,
+          "start": 5,
+          "clear": 10,
+          "step": 1,
+          "perSide": true,
+          "stresses": [
+            "knee",
+            "hip",
+            "ankle"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": false,
+          "how": "Step one foot back and lower your back knee toward the floor. Push through the front foot to stand. Hold a wall if you need to."
+        },
+        {
+          "id": "supported-single-leg-hinge",
+          "name": "Wall-supported single-leg hinge",
+          "metric": "reps",
+          "sets": 3,
+          "start": 5,
+          "clear": 10,
+          "step": 1,
+          "perSide": true,
+          "stresses": [
+            "hip",
+            "lower_back",
+            "ankle"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": false,
+          "how": "Fingertips on a wall. Keep your back flat as you tip forward and let one leg float behind you, then stand tall."
+        }
+      ]
+    },
+    {
+      "id": "legs-4a",
+      "branch": "legs",
+      "level": 4,
+      "title": "Single-leg strength",
+      "path": "Strength",
+      "requires": [
+        "legs-3"
+      ],
+      "motions": [
+        "lunge",
+        "hip extension"
+      ],
+      "muscles": [
+        "quads",
+        "glutes",
+        "hamstrings"
+      ],
+      "options": [
+        {
+          "id": "split-squat",
+          "name": "Rear-foot-raised split squat",
+          "metric": "reps",
+          "sets": 3,
+          "start": 4,
+          "clear": 10,
+          "step": 1,
+          "perSide": true,
+          "stresses": [
+            "knee",
+            "hip",
+            "ankle"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": false,
+          "how": "Rest your back foot on a low, sturdy step. Lower straight down on your front leg, then stand. Keep a wall within reach."
+        },
+        {
+          "id": "single-leg-bridge",
+          "name": "Single-leg glute bridge",
+          "metric": "reps",
+          "sets": 3,
+          "start": 5,
+          "clear": 12,
+          "step": 1,
+          "perSide": true,
+          "stresses": [
+            "hip",
+            "lower_back"
+          ],
+          "gear": [],
+          "floor": true,
+          "impact": false,
+          "how": "From a bridge position, keep one leg straight while the other lifts your hips."
+        }
+      ]
+    },
+    {
+      "id": "legs-4b",
+      "branch": "legs",
+      "level": 4,
+      "title": "Spring",
+      "path": "Power",
+      "requires": [
+        "legs-3"
+      ],
+      "motions": [
+        "jump",
+        "ankle push-off"
+      ],
+      "muscles": [
+        "calves",
+        "quads",
+        "glutes"
+      ],
+      "options": [
+        {
+          "id": "squat-jump",
+          "name": "Small squat jump",
+          "metric": "reps",
+          "sets": 3,
+          "start": 3,
+          "clear": 8,
+          "step": 1,
+          "perSide": false,
+          "stresses": [
+            "knee",
+            "hip",
+            "ankle",
+            "lower_back"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": true,
+          "how": "Dip into a quarter squat, jump a few inches and land softly. Reset between reps."
+        },
+        {
+          "id": "calf-raise",
+          "name": "Single-leg calf raise",
+          "metric": "reps",
+          "sets": 3,
+          "start": 6,
+          "clear": 12,
+          "step": 1,
+          "perSide": true,
+          "stresses": [
+            "ankle"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": false,
+          "how": "Hold a wall. Rise onto the ball of one foot, pause, and lower slowly."
+        }
+      ]
+    },
+    {
+      "id": "core-1",
+      "branch": "core",
+      "level": 1,
+      "title": "Brace",
+      "path": null,
+      "requires": [],
+      "motions": [
+        "anti-extension"
+      ],
+      "muscles": [
+        "abs"
+      ],
+      "options": [
+        {
+          "id": "heel-tap",
+          "name": "Lying heel tap",
+          "metric": "reps",
+          "sets": 2,
+          "start": 6,
+          "clear": 12,
+          "step": 2,
+          "perSide": true,
+          "stresses": [
+            "hip",
+            "lower_back"
+          ],
+          "gear": [],
+          "floor": true,
+          "impact": false,
+          "how": "Lie on your back, knees over hips, lower back gently pressed down. Lower one heel to the floor at a time."
+        },
+        {
+          "id": "counter-plank",
+          "name": "Counter plank",
+          "metric": "seconds",
+          "sets": 2,
+          "start": 15,
+          "clear": 30,
+          "step": 5,
+          "perSide": false,
+          "stresses": [
+            "shoulder",
+            "wrist",
+            "lower_back"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": false,
+          "how": "Hands on a fixed counter, body in one straight line. Squeeze your glutes and breathe."
+        }
+      ]
+    },
+    {
+      "id": "core-2",
+      "branch": "core",
+      "level": 2,
+      "title": "Plank",
+      "path": null,
+      "requires": [
+        "core-1"
+      ],
+      "motions": [
+        "anti-extension"
+      ],
+      "muscles": [
+        "abs",
+        "shoulders"
+      ],
+      "options": [
+        {
+          "id": "forearm-plank",
+          "name": "Forearm plank",
+          "metric": "seconds",
+          "sets": 3,
+          "start": 15,
+          "clear": 40,
+          "step": 5,
+          "perSide": false,
+          "stresses": [
+            "shoulder",
+            "elbow",
+            "lower_back"
+          ],
+          "gear": [],
+          "floor": true,
+          "impact": false,
+          "how": "Forearms under shoulders, body in a straight line. Breathe steadily. Stop when your hips start to sag."
+        },
+        {
+          "id": "dead-bug",
+          "name": "Dead bug",
+          "metric": "reps",
+          "sets": 3,
+          "start": 5,
+          "clear": 10,
+          "step": 1,
+          "perSide": true,
+          "stresses": [
+            "shoulder",
+            "hip",
+            "lower_back"
+          ],
+          "gear": [],
+          "floor": true,
+          "impact": false,
+          "how": "Lie on your back. Lower the opposite arm and leg together, then switch. Keep your lower back still."
+        }
+      ]
+    },
+    {
+      "id": "core-3",
+      "branch": "core",
+      "level": 3,
+      "title": "Side strength",
+      "path": null,
+      "requires": [
+        "core-2"
+      ],
+      "motions": [
+        "anti-lateral flexion",
+        "rotation"
+      ],
+      "muscles": [
+        "obliques",
+        "abs"
+      ],
+      "options": [
+        {
+          "id": "side-plank-knees",
+          "name": "Bent-knee side plank",
+          "metric": "seconds",
+          "sets": 3,
+          "start": 10,
+          "clear": 30,
+          "step": 5,
+          "perSide": true,
+          "stresses": [
+            "shoulder",
+            "elbow",
+            "lower_back",
+            "hip",
+            "knee"
+          ],
+          "gear": [],
+          "floor": true,
+          "impact": false,
+          "how": "Forearm under your shoulder, knees bent. Lift your hips into a straight line from shoulder to knee."
+        },
+        {
+          "id": "knee-side-lower",
+          "name": "Bent-knee side lower",
+          "metric": "reps",
+          "sets": 3,
+          "start": 5,
+          "clear": 10,
+          "step": 1,
+          "perSide": true,
+          "stresses": [
+            "lower_back",
+            "hip"
+          ],
+          "gear": [],
+          "floor": true,
+          "impact": false,
+          "how": "Lie on your back with knees over hips. Lower both knees partway to one side, then return to the middle."
+        }
+      ]
+    },
+    {
+      "id": "core-4a",
+      "branch": "core",
+      "level": 4,
+      "title": "Moving plank",
+      "path": "Stability",
+      "requires": [
+        "core-3"
+      ],
+      "motions": [
+        "anti-rotation"
+      ],
+      "muscles": [
+        "abs",
+        "obliques",
+        "shoulders"
+      ],
+      "options": [
+        {
+          "id": "shoulder-tap",
+          "name": "Plank shoulder tap",
+          "metric": "reps",
+          "sets": 3,
+          "start": 4,
+          "clear": 10,
+          "step": 1,
+          "perSide": true,
+          "stresses": [
+            "shoulder",
+            "elbow",
+            "wrist",
+            "lower_back"
+          ],
+          "gear": [],
+          "floor": true,
+          "impact": false,
+          "how": "From a high plank with wide feet, tap one hand to the opposite shoulder without twisting."
+        },
+        {
+          "id": "plank-leg-lift",
+          "name": "Forearm plank leg lift",
+          "metric": "reps",
+          "sets": 3,
+          "start": 4,
+          "clear": 10,
+          "step": 1,
+          "perSide": true,
+          "stresses": [
+            "shoulder",
+            "elbow",
+            "lower_back",
+            "hip"
+          ],
+          "gear": [],
+          "floor": true,
+          "impact": false,
+          "how": "From a forearm plank, lift one foot a few inches at a time."
+        }
+      ]
+    },
+    {
+      "id": "core-4b",
+      "branch": "core",
+      "level": 4,
+      "title": "Curl and hollow",
+      "path": "Flexion",
+      "requires": [
+        "core-3"
+      ],
+      "motions": [
+        "spinal flexion"
+      ],
+      "muscles": [
+        "abs",
+        "hip flexors"
+      ],
+      "options": [
+        {
+          "id": "hollow-tuck",
+          "name": "Tucked hollow hold",
+          "metric": "seconds",
+          "sets": 3,
+          "start": 10,
+          "clear": 30,
+          "step": 5,
+          "perSide": false,
+          "stresses": [
+            "lower_back",
+            "hip",
+            "neck"
+          ],
+          "gear": [],
+          "floor": true,
+          "impact": false,
+          "how": "Lie on your back with knees tucked. Lift your shoulder blades while your lower back stays on the floor."
+        },
+        {
+          "id": "reverse-crunch",
+          "name": "Reverse crunch",
+          "metric": "reps",
+          "sets": 3,
+          "start": 5,
+          "clear": 12,
+          "step": 1,
+          "perSide": false,
+          "stresses": [
+            "lower_back",
+            "hip"
+          ],
+          "gear": [],
+          "floor": true,
+          "impact": false,
+          "how": "Lie on your back with knees bent. Curl your hips off the floor toward your ribs, then lower slowly."
+        }
+      ]
+    },
+    {
+      "id": "end-1",
+      "branch": "endurance",
+      "level": 1,
+      "title": "First steps",
+      "path": null,
+      "requires": [],
+      "motions": [
+        "walking gait"
+      ],
+      "muscles": [
+        "heart and lungs",
+        "calves"
+      ],
+      "options": [
+        {
+          "id": "easy-walk",
+          "name": "Easy walk",
+          "metric": "minutes",
+          "sets": 1,
+          "start": 10,
+          "clear": 20,
+          "step": 5,
+          "perSide": false,
+          "stresses": [
+            "hip",
+            "knee",
+            "ankle"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": false,
+          "how": "Walk at a pace where you could chat easily."
+        },
+        {
+          "id": "seated-march",
+          "name": "Seated march",
+          "metric": "minutes",
+          "sets": 1,
+          "start": 6,
+          "clear": 12,
+          "step": 2,
+          "perSide": false,
+          "stresses": [
+            "hip"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": false,
+          "how": "Sit tall on a sturdy chair and march your feet at a steady rhythm."
+        },
+        {
+          "id": "seated-punch",
+          "name": "Seated punches",
+          "metric": "minutes",
+          "sets": 1,
+          "start": 6,
+          "clear": 12,
+          "step": 2,
+          "perSide": false,
+          "stresses": [
+            "shoulder",
+            "elbow",
+            "wrist"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": false,
+          "how": "Sit tall and punch forward at a steady rhythm. Stay loose and do not lock your elbows."
+        }
+      ]
+    },
+    {
+      "id": "end-2",
+      "branch": "endurance",
+      "level": 2,
+      "title": "Brisk pace",
+      "path": null,
+      "requires": [
+        "end-1"
+      ],
+      "motions": [
+        "walking gait"
+      ],
+      "muscles": [
+        "heart and lungs",
+        "calves"
+      ],
+      "options": [
+        {
+          "id": "brisk-walk",
+          "name": "Brisk walk",
+          "metric": "minutes",
+          "sets": 1,
+          "start": 15,
+          "clear": 25,
+          "step": 5,
+          "perSide": false,
+          "stresses": [
+            "hip",
+            "knee",
+            "ankle"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": false,
+          "how": "Walk fast enough that you can talk but not sing."
+        },
+        {
+          "id": "seated-march-brisk",
+          "name": "Brisk seated march",
+          "metric": "minutes",
+          "sets": 1,
+          "start": 10,
+          "clear": 20,
+          "step": 5,
+          "perSide": false,
+          "stresses": [
+            "hip"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": false,
+          "how": "March faster with active arms. You should be able to talk but not sing."
+        },
+        {
+          "id": "seated-punch-brisk",
+          "name": "Brisk seated punches",
+          "metric": "minutes",
+          "sets": 1,
+          "start": 10,
+          "clear": 20,
+          "step": 5,
+          "perSide": false,
+          "stresses": [
+            "shoulder",
+            "elbow",
+            "wrist"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": false,
+          "how": "Punch faster, forward and upward. You should be able to talk but not sing."
+        }
+      ]
+    },
+    {
+      "id": "end-3",
+      "branch": "endurance",
+      "level": 3,
+      "title": "Intervals",
+      "path": null,
+      "requires": [
+        "end-2"
+      ],
+      "motions": [
+        "walking gait"
+      ],
+      "muscles": [
+        "heart and lungs",
+        "calves"
+      ],
+      "options": [
+        {
+          "id": "walk-intervals",
+          "name": "Walking intervals",
+          "metric": "rounds",
+          "sets": 1,
+          "start": 5,
+          "clear": 8,
+          "step": 1,
+          "perSide": false,
+          "stresses": [
+            "hip",
+            "knee",
+            "ankle"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": false,
+          "how": "One round is 2 minutes at a comfortable pace, then 1 minute as fast as you can walk."
+        },
+        {
+          "id": "seated-intervals",
+          "name": "Seated intervals",
+          "metric": "rounds",
+          "sets": 1,
+          "start": 4,
+          "clear": 7,
+          "step": 1,
+          "perSide": false,
+          "stresses": [
+            "hip"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": false,
+          "how": "One round is 2 minutes of easy seated marching, then 1 minute fast."
+        }
+      ]
+    },
+    {
+      "id": "end-4a",
+      "branch": "endurance",
+      "level": 4,
+      "title": "Walk-run",
+      "path": "Runner",
+      "requires": [
+        "end-3"
+      ],
+      "motions": [
+        "running gait"
+      ],
+      "muscles": [
+        "heart and lungs",
+        "calves",
+        "quads"
+      ],
+      "options": [
+        {
+          "id": "walk-run",
+          "name": "Walk-run",
+          "metric": "rounds",
+          "sets": 1,
+          "start": 4,
+          "clear": 8,
+          "step": 1,
+          "perSide": false,
+          "stresses": [
+            "hip",
+            "knee",
+            "ankle",
+            "lower_back"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": true,
+          "how": "One round is 2 minutes walking, then 1 minute of easy jogging."
+        },
+        {
+          "id": "power-march",
+          "name": "Power march intervals",
+          "metric": "rounds",
+          "sets": 1,
+          "start": 4,
+          "clear": 8,
+          "step": 1,
+          "perSide": false,
+          "stresses": [
+            "hip",
+            "knee",
+            "ankle"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": false,
+          "how": "One round is 2 minutes marching in place, then 1 minute with high knees. One foot stays down."
+        }
+      ]
+    },
+    {
+      "id": "end-4b",
+      "branch": "endurance",
+      "level": 4,
+      "title": "Long road",
+      "path": "Traveler",
+      "requires": [
+        "end-3"
+      ],
+      "motions": [
+        "walking gait"
+      ],
+      "muscles": [
+        "heart and lungs"
+      ],
+      "options": [
+        {
+          "id": "long-walk",
+          "name": "Long walk",
+          "metric": "minutes",
+          "sets": 1,
+          "start": 30,
+          "clear": 60,
+          "step": 10,
+          "perSide": false,
+          "stresses": [
+            "hip",
+            "knee",
+            "ankle"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": false,
+          "how": "A steady walk at a pace where you can chat. Bring water."
+        },
+        {
+          "id": "steady-ride",
+          "name": "Steady bike ride",
+          "metric": "minutes",
+          "sets": 1,
+          "start": 20,
+          "clear": 45,
+          "step": 5,
+          "perSide": false,
+          "stresses": [
+            "hip",
+            "knee",
+            "wrist"
+          ],
+          "gear": [
+            "bike"
+          ],
+          "floor": false,
+          "impact": false,
+          "how": "Ride at a steady pace where you can talk but not sing."
+        }
+      ]
+    },
+    {
+      "id": "mob-1",
+      "branch": "mobility",
+      "level": 1,
+      "title": "Daily reset",
+      "path": null,
+      "requires": [],
+      "motions": [
+        "neck, spine, shoulder, hip and ankle circles"
+      ],
+      "muscles": [
+        "whole body"
+      ],
+      "options": [
+        {
+          "id": "standing-flow",
+          "name": "Standing joint flow",
+          "metric": "minutes",
+          "sets": 1,
+          "start": 3,
+          "clear": 5,
+          "step": 1,
+          "perSide": false,
+          "stresses": [
+            "neck",
+            "shoulder",
+            "lower_back",
+            "hip",
+            "ankle"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": false,
+          "how": "Slow circles and reaches from neck to ankles, 5 each way. Stay in a comfortable range."
+        },
+        {
+          "id": "breathing-rest",
+          "name": "Slow breathing rest",
+          "metric": "minutes",
+          "sets": 1,
+          "start": 3,
+          "clear": 5,
+          "step": 1,
+          "perSide": false,
+          "stresses": [],
+          "gear": [],
+          "floor": false,
+          "impact": false,
+          "how": "Sit or lie comfortably. Breathe in through your nose and take longer to breathe out. No movement needed."
+        }
+      ]
+    },
+    {
+      "id": "mob-2",
+      "branch": "mobility",
+      "level": 2,
+      "title": "Hips and hamstrings",
+      "path": null,
+      "requires": [
+        "mob-1"
+      ],
+      "motions": [
+        "hip extension range",
+        "hip flexion range"
+      ],
+      "muscles": [
+        "hip flexors",
+        "hamstrings"
+      ],
+      "options": [
+        {
+          "id": "half-kneeling-stretch",
+          "name": "Half-kneeling hip stretch",
+          "metric": "seconds",
+          "sets": 2,
+          "start": 20,
+          "clear": 40,
+          "step": 5,
+          "perSide": true,
+          "stresses": [
+            "knee",
+            "hip"
+          ],
+          "gear": [],
+          "floor": true,
+          "impact": false,
+          "how": "Kneel on a folded towel with one foot forward. Tuck your hips under and shift forward until you feel a light stretch."
+        },
+        {
+          "id": "chair-hamstring",
+          "name": "Chair hamstring stretch",
+          "metric": "seconds",
+          "sets": 2,
+          "start": 20,
+          "clear": 40,
+          "step": 5,
+          "perSide": true,
+          "stresses": [
+            "hip",
+            "lower_back"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": false,
+          "how": "Sit on the edge of a chair with one leg straight. Lean forward from your hips with a flat back."
+        }
+      ]
+    },
+    {
+      "id": "mob-3",
+      "branch": "mobility",
+      "level": 3,
+      "title": "Upper back and chest",
+      "path": null,
+      "requires": [
+        "mob-2"
+      ],
+      "motions": [
+        "thoracic rotation",
+        "thoracic extension"
+      ],
+      "muscles": [
+        "upper back",
+        "chest"
+      ],
+      "options": [
+        {
+          "id": "open-book",
+          "name": "Open book rotation",
+          "metric": "reps",
+          "sets": 2,
+          "start": 5,
+          "clear": 10,
+          "step": 1,
+          "perSide": true,
+          "stresses": [
+            "shoulder",
+            "lower_back",
+            "neck"
+          ],
+          "gear": [],
+          "floor": true,
+          "impact": false,
+          "how": "Lie on your side with knees bent. Open your top arm across your body and follow it with your eyes."
+        },
+        {
+          "id": "chair-back-extension",
+          "name": "Chair upper-back opener",
+          "metric": "reps",
+          "sets": 2,
+          "start": 5,
+          "clear": 10,
+          "step": 1,
+          "perSide": false,
+          "stresses": [
+            "neck",
+            "lower_back"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": false,
+          "how": "Sit against a sturdy chair back with arms crossed over your chest. Gently lean your upper back over the top of the chair."
+        }
+      ]
+    },
+    {
+      "id": "mob-4a",
+      "branch": "mobility",
+      "level": 4,
+      "title": "Deep squat",
+      "path": "Ground",
+      "requires": [
+        "mob-3"
+      ],
+      "motions": [
+        "deep hip and knee flexion",
+        "ankle bend"
+      ],
+      "muscles": [
+        "hips",
+        "ankles"
+      ],
+      "options": [
+        {
+          "id": "supported-deep-squat",
+          "name": "Supported deep squat hold",
+          "metric": "seconds",
+          "sets": 2,
+          "start": 15,
+          "clear": 45,
+          "step": 5,
+          "perSide": false,
+          "stresses": [
+            "knee",
+            "hip",
+            "ankle"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": false,
+          "how": "Hold a fixed post or heavy counter. Sink into the deepest squat that feels comfortable with heels down."
+        },
+        {
+          "id": "ankle-rock",
+          "name": "Knee-to-wall ankle rock",
+          "metric": "reps",
+          "sets": 2,
+          "start": 6,
+          "clear": 12,
+          "step": 1,
+          "perSide": true,
+          "stresses": [
+            "ankle",
+            "knee"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": false,
+          "how": "Face a wall with one foot forward. Rock your knee toward the wall while your heel stays down."
+        }
+      ]
+    },
+    {
+      "id": "mob-4b",
+      "branch": "mobility",
+      "level": 4,
+      "title": "Long line",
+      "path": "Reach",
+      "requires": [
+        "mob-3"
+      ],
+      "motions": [
+        "shoulder overhead range",
+        "hamstring range"
+      ],
+      "muscles": [
+        "shoulders",
+        "lats",
+        "hamstrings"
+      ],
+      "options": [
+        {
+          "id": "forward-fold",
+          "name": "Soft-knee forward fold",
+          "metric": "seconds",
+          "sets": 2,
+          "start": 15,
+          "clear": 45,
+          "step": 5,
+          "perSide": false,
+          "stresses": [
+            "lower_back",
+            "hip",
+            "neck"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": false,
+          "how": "Bend your knees slightly and hinge forward. Let your arms hang, and roll up slowly."
+        },
+        {
+          "id": "wall-reach",
+          "name": "Wall overhead reach",
+          "metric": "seconds",
+          "sets": 2,
+          "start": 15,
+          "clear": 45,
+          "step": 5,
+          "perSide": false,
+          "stresses": [
+            "shoulder",
+            "lower_back"
+          ],
+          "gear": [],
+          "floor": false,
+          "impact": false,
+          "how": "Hands on a wall above your head. Step back and let your chest sink gently toward the wall."
+        }
+      ]
+    }
+  ],
+  "rules": {
+    "schedule": {
+      "defaultDays": 3,
+      "minDays": 1,
+      "maxDays": 6,
+      "defaultMinutes": 25,
+      "minMinutes": 10,
+      "maxMinutes": 60,
+      "weekStartsOn": "monday",
+      "dayStartsAtHour": 4,
+      "pattern": {
+        "1": [
+          "S"
+        ],
+        "2": [
+          "S",
+          "S"
+        ],
+        "3": [
+          "S",
+          "E",
+          "S"
+        ],
+        "4": [
+          "S",
+          "E",
+          "S",
+          "E"
+        ],
+        "5": [
+          "S",
+          "E",
+          "S",
+          "E",
+          "S"
+        ],
+        "6": [
+          "S",
+          "E",
+          "S",
+          "E",
+          "S",
+          "E"
+        ]
+      },
+      "warmupMinutes": 3,
+      "cooldownMinutes": 2,
+      "minutesPerStrengthExercise": 5,
+      "restSecondsBetweenSets": 60
+    },
+    "progression": {
+      "stepsWhenEasy": 2,
+      "stepsWhenRight": 1,
+      "stepsWhenHard": 0,
+      "missesBeforeStepDown": 2,
+      "clearsToMaster": 2,
+      "easeBack": [
+        {
+          "afterDaysAway": 14,
+          "action": "down_two_steps"
+        },
+        {
+          "afterDaysAway": 28,
+          "action": "back_to_start"
+        }
+      ]
+    },
+    "xp": {
+      "trainingSession": 120,
+      "shortQuest": 50,
+      "recoveryQuest": 30,
+      "personalBest": 10,
+      "personalBestMaxPerDay": 2,
+      "nodeMastered": 150,
+      "weeklyGoal": 150,
+      "chapter": 400,
+      "levelBase": 100,
+      "levelGrowth": 25
+    },
+    "embers": {
+      "trainingSession": 10,
+      "shortQuest": 4,
+      "recoveryQuest": 3,
+      "nodeMastered": 15,
+      "weeklyGoal": 20,
+      "chapter": 60
+    },
+    "streak": {
+      "startTokens": 2,
+      "maxTokens": 2,
+      "successfulWeeksPerToken": 2,
+      "minSessionsToUseToken": 1,
+      "missedWeeksBeforeHalving": 2,
+      "halveOncePerAbsence": true,
+      "milestones": [
+        {
+          "weeks": 2,
+          "embers": 20,
+          "title": "Kindled"
+        },
+        {
+          "weeks": 4,
+          "embers": 40,
+          "title": "Steady Flame"
+        },
+        {
+          "weeks": 8,
+          "embers": 80,
+          "title": "Hearthkeeper"
+        },
+        {
+          "weeks": 16,
+          "embers": 120,
+          "title": "Oathkept"
+        },
+        {
+          "weeks": 26,
+          "embers": 160,
+          "title": "Emberheart"
+        },
+        {
+          "weeks": 52,
+          "embers": 300,
+          "title": "The Unfading"
+        }
+      ]
+    },
+    "chapter": {
+      "weeks": 4,
+      "successfulWeeksNeeded": 3
+    },
+    "loot": {
+      "die": 20,
+      "bands": [
+        {
+          "min": 1,
+          "max": 12,
+          "rarity": "common"
+        },
+        {
+          "min": 13,
+          "max": 17,
+          "rarity": "uncommon"
+        },
+        {
+          "min": 18,
+          "max": 19,
+          "rarity": "rare"
+        },
+        {
+          "min": 20,
+          "max": 20,
+          "rarity": "legendary"
+        }
+      ],
+      "pityAfterCommons": 4,
+      "duplicateEmbers": {
+        "common": 3,
+        "uncommon": 6,
+        "rare": 12,
+        "legendary": 25
+      }
+    }
+  },
+  "camp": [
+    {
+      "id": "firepit",
+      "name": "Fire pit",
+      "cost": 50,
+      "effect": "Lights your camp. The fire grows with your streak."
+    },
+    {
+      "id": "bedroll",
+      "name": "Bedroll and tent",
+      "cost": 90,
+      "effect": "Adds a recovery-day scene."
+    },
+    {
+      "id": "garden",
+      "name": "Herb garden",
+      "cost": 150,
+      "effect": "Plants grow one stage for each training session."
+    },
+    {
+      "id": "board",
+      "name": "Quest board",
+      "cost": 230,
+      "effect": "Adds one extra choice of daily quest."
+    },
+    {
+      "id": "forge",
+      "name": "Forge",
+      "cost": 330,
+      "effect": "Lets you recolor the gear you have found."
+    },
+    {
+      "id": "library",
+      "name": "Library",
+      "cost": 450,
+      "effect": "Opens collected story pages."
+    },
+    {
+      "id": "stable",
+      "name": "Stable and companion",
+      "cost": 600,
+      "effect": "Adds an animal companion to the camp."
+    },
+    {
+      "id": "tower",
+      "name": "Watchtower",
+      "cost": 780,
+      "effect": "Reveals the full star map of skills."
+    }
+  ],
+  "loot": [
+    {
+      "id": "patched-cloak",
+      "name": "Patched Cloak",
+      "rarity": "common"
+    },
+    {
+      "id": "tin-mug",
+      "name": "Tin Mug",
+      "rarity": "common"
+    },
+    {
+      "id": "oak-walking-staff",
+      "name": "Oak Walking Staff",
+      "rarity": "common"
+    },
+    {
+      "id": "wool-scarf",
+      "name": "Wool Scarf",
+      "rarity": "common"
+    },
+    {
+      "id": "copper-ring",
+      "name": "Copper Ring",
+      "rarity": "common"
+    },
+    {
+      "id": "road-boots",
+      "name": "Road Boots",
+      "rarity": "common"
+    },
+    {
+      "id": "leather-satchel",
+      "name": "Leather Satchel",
+      "rarity": "common"
+    },
+    {
+      "id": "candle-lantern",
+      "name": "Candle Lantern",
+      "rarity": "common"
+    },
+    {
+      "id": "bone-comb",
+      "name": "Bone Comb",
+      "rarity": "common"
+    },
+    {
+      "id": "reed-flute",
+      "name": "Reed Flute",
+      "rarity": "common"
+    },
+    {
+      "id": "iron-buckle",
+      "name": "Iron Buckle",
+      "rarity": "common"
+    },
+    {
+      "id": "straw-hat",
+      "name": "Straw Hat",
+      "rarity": "common"
+    },
+    {
+      "id": "clay-whistle",
+      "name": "Clay Whistle",
+      "rarity": "common"
+    },
+    {
+      "id": "hemp-rope-belt",
+      "name": "Hemp Rope Belt",
+      "rarity": "common"
+    },
+    {
+      "id": "river-stone-charm",
+      "name": "River Stone Charm",
+      "rarity": "common"
+    },
+    {
+      "id": "linen-wraps",
+      "name": "Linen Wraps",
+      "rarity": "common"
+    },
+    {
+      "id": "worn-map",
+      "name": "Worn Map",
+      "rarity": "common"
+    },
+    {
+      "id": "pine-crest",
+      "name": "Pine Crest",
+      "rarity": "common"
+    },
+    {
+      "id": "fox-trim-hood",
+      "name": "Fox-Trim Hood",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "bronze-pauldron",
+      "name": "Bronze Pauldron",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "moss-cloak",
+      "name": "Moss Cloak",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "silver-clasp",
+      "name": "Silver Clasp",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "painted-shield",
+      "name": "Painted Shield",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "raven-quill",
+      "name": "Raven Quill",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "star-chart",
+      "name": "Star Chart",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "amber-pendant",
+      "name": "Amber Pendant",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "hunters-bracers",
+      "name": "Hunter's Bracers",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "blue-glass-lantern",
+      "name": "Blue Glass Lantern",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "carved-mask",
+      "name": "Carved Mask",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "embroidered-sash",
+      "name": "Embroidered Sash",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "moonlit-mantle",
+      "name": "Moonlit Mantle",
+      "rarity": "rare"
+    },
+    {
+      "id": "dragonbone-dice",
+      "name": "Dragonbone Dice",
+      "rarity": "rare"
+    },
+    {
+      "id": "stormglass-amulet",
+      "name": "Stormglass Amulet",
+      "rarity": "rare"
+    },
+    {
+      "id": "gilded-greaves",
+      "name": "Gilded Greaves",
+      "rarity": "rare"
+    },
+    {
+      "id": "whispering-banner",
+      "name": "Whispering Banner",
+      "rarity": "rare"
+    },
+    {
+      "id": "antler-crown",
+      "name": "Antler Crown",
+      "rarity": "rare"
+    },
+    {
+      "id": "mirror-shield",
+      "name": "Mirror Shield",
+      "rarity": "rare"
+    },
+    {
+      "id": "cloak-of-the-last-ember",
+      "name": "Cloak of the Last Ember",
+      "rarity": "legendary"
+    },
+    {
+      "id": "dawnforged-helm",
+      "name": "Dawnforged Helm",
+      "rarity": "legendary"
+    },
+    {
+      "id": "the-wayfarers-star",
+      "name": "The Wayfarer's Star",
+      "rarity": "legendary"
+    }
+  ]
+}
