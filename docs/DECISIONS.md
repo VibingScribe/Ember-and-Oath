@@ -19,3 +19,5 @@ One line per decision, newest last.
 - 2026-12-15: Owner: when a muscle group has no safe exercise, only that group rests, not the whole day.
 - 2026-12-15: Owner: pain in an area leaves its exercises out; soreness keeps them, with a caution.
 - 2026-12-15: Owner: the Watchtower lights up routes and reach, and grows grander with progress; details at Milestone 5.
+- 2026-12-15: Owner: soreness lasts for that day only, holds targets for that area, and is treated as pain when the player is unsure.
+- 2026-12-15: The repository moved to a new GitHub username and its early commits were rewritten to match; the app's address changed with it.

@@ -21,7 +21,7 @@ Moves are in `content/drafts/warmup-cooldown.json`: 12 warm-up and 6 cooldown mo
 | **Pain** | Left out everywhere, by turning on the injury switch | Until the player turns it off |
 | **Sore** | Still offered, with "Your shoulder is sore. Go gently, and stop if it turns into pain." | That day only |
 
-Suggested details: for a sore area, offer an exercise that avoids it first when there is one, and do not raise its target that day. If the player is unsure which to pick, treat it as pain. Neither answer costs rewards.
+**Owner:** for a sore area, offer an exercise that avoids it first when there is one, and do not raise its target that day. If the player is unsure which to pick, treat it as pain. Neither answer costs rewards.
 
 ## When there is nothing to swap to
 
