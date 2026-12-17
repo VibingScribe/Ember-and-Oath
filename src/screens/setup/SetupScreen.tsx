@@ -97,7 +97,7 @@ export function SetupScreen() {
     const gender = profile.gender?.trim() || null;
     setProblem('');
     void askToKeepData();
-    const stored = await replaceSave(createSave({ ...profile, name: profile.name.trim(), gender }, readToday()));
+    const stored = await replaceSave(createSave(gameData, { ...profile, name: profile.name.trim(), gender }, readToday()));
     if (!stored) setProblem('The phone could not store your camp. Leave private browsing or free some space, then try again.');
   };
 

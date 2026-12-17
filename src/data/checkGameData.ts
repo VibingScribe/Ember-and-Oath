@@ -114,9 +114,9 @@ function checkSafeFallback(data: GameData): string[] {
     : ['No level 1 Mobility exercise is available when every injury and limit is switched on'];
 }
 
-/** Schedules must match their day count, and every face of the loot die must have one result. */
+/** Schedules must match their day count, every face of the loot die needs one result, and streak titles must differ. */
 function checkRules(data: GameData): string[] {
-  const { schedule, chapter, loot } = data.rules;
+  const { schedule, chapter, loot, streak } = data.rules;
   const problems: string[] = [];
   for (let days = schedule.minDays; days <= schedule.maxDays; days += 1) {
     if (schedule.pattern[days]?.length !== days) problems.push(`The ${days}-day schedule must list ${days} day types`);
@@ -132,6 +132,9 @@ function checkRules(data: GameData): string[] {
     if (!exerciseIds.includes(id)) problems.push(`The recovery list has an unknown exercise "${id}"`);
   }
   if (chapter.successfulWeeksNeeded > chapter.weeks) problems.push('A chapter needs more weeks than it has');
+  // A title marks its milestone as paid, so two milestones can never share one.
+  const titles = streak.milestones.map((milestone) => milestone.title);
+  if (new Set(titles).size < titles.length) problems.push('Two streak milestones have the same title');
   for (let face = 1; face <= loot.die; face += 1) {
     const matches = loot.bands.filter((band) => face >= band.min && face <= band.max).length;
     if (matches !== 1) problems.push(`A loot roll of ${face} has ${matches} results instead of 1`);

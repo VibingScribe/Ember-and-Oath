@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { gameData } from '../../src/data/gameData.ts';
 import type { SessionEvent } from '../../src/data/saveSchema.ts';
 import { addDays, daysBetween, gameDay, weekStart } from '../../src/engine/days.ts';
-import { ensureWeek, strengthIsTooSoon, weekProgress } from '../../src/engine/week.ts';
+import { fillWeeks, strengthIsTooSoon, weekProgress } from '../../src/engine/week.ts';
 import { logged, MONDAY, THURSDAY, TUESDAY, WEDNESDAY } from './helpers.ts';
 
 describe('Days', () => {
@@ -24,15 +24,24 @@ describe('Days', () => {
 
 describe('Weekly goal', () => {
   test('a first week that starts late asks for no more than the days left', () => {
-    expect(ensureWeek([], MONDAY, 3)[0]?.goal).toBe(3);
-    expect(ensureWeek([], '2026-12-19', 3)[0]?.goal).toBe(2);
-    expect(ensureWeek([], '2026-12-20', 3)[0]?.goal).toBe(1);
+    expect(fillWeeks([], MONDAY, 3)[0]?.goal).toBe(3);
+    expect(fillWeeks([], '2026-12-19', 3)[0]?.goal).toBe(2);
+    expect(fillWeeks([], '2026-12-20', 3)[0]?.goal).toBe(1);
   });
 
   test('changing the number of days starts next Monday', () => {
-    const weeks = ensureWeek([], MONDAY, 3);
-    expect(ensureWeek(weeks, THURSDAY, 5)).toEqual(weeks);
-    expect(ensureWeek(weeks, '2026-12-23', 5)[1]).toEqual({ start: '2026-12-21', goal: 5 });
+    const weeks = fillWeeks([], MONDAY, 3);
+    expect(fillWeeks(weeks, THURSDAY, 5)).toBe(weeks);
+    expect(fillWeeks(weeks, '2026-12-23', 5)[1]).toMatchObject({ start: '2026-12-21', goal: 5 });
+  });
+
+  test('weeks when the app stayed closed are filled in, also across a new year', () => {
+    const weeks = fillWeeks(fillWeeks([], MONDAY, 3), '2027-01-05', 4, true);
+    expect(weeks.map((week) => week.start)).toEqual([MONDAY, '2026-12-21', '2026-12-28', '2027-01-04']);
+    expect(weeks.map((week) => week.goal)).toEqual([3, 4, 4, 4]);
+    expect(weeks.map((week) => week.away)).toEqual([false, true, true, true]);
+    // A phone clock that jumps back adds nothing and breaks nothing.
+    expect(fillWeeks(weeks, MONDAY, 3)).toBe(weeks);
   });
 });
 

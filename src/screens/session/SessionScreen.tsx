@@ -4,7 +4,7 @@ import { AreaPicker } from '../../components/BodyAreas.tsx';
 import { Sheet } from '../../components/controls.tsx';
 import { useWakeLock } from '../../components/hooks.ts';
 import { gameData } from '../../data/gameData.ts';
-import type { SaveData, Session } from '../../data/saveSchema.ts';
+import type { Reward, SaveData, Session } from '../../data/saveSchema.ts';
 import type { StepChange } from '../../engine/progression.ts';
 import { traineeOn } from '../../engine/saveChanges.ts';
 import { changeSave } from '../../data/store.ts';
@@ -35,7 +35,7 @@ function holdTimer(): void {
 export function SessionScreen(props: {
   save: SaveData & { session: Session };
   onLeave: () => void;
-  onFinished: (eventId: number | null, changes: StepChange[]) => void;
+  onFinished: (eventId: number | null, changes: StepChange[], rewards: Reward[]) => void;
 }) {
   const { session, profile } = props.save;
   const [sheet, setSheet] = useState<'pause' | 'pain' | null>(null);

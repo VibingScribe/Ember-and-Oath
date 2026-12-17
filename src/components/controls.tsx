@@ -98,13 +98,18 @@ export function Stepper(props: {
   );
 }
 
-/** A panel that slides over the screen for one decision. It closes with its own buttons or the Escape key. */
+/**
+ * A panel that slides over the screen for one decision. It closes with its own
+ * buttons or the Escape key. Its title takes focus, so a long panel opens at the top.
+ */
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   const titleId = useId();
   useEffect(() => {
     const element = dialog.current;
     element?.showModal();
+    heading.current?.focus();
     return () => element?.close();
   }, []);
   return (
@@ -117,7 +122,9 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
         onClose();
       }}
     >
-      <h2 id={titleId}>{title}</h2>
+      <h2 ref={heading} id={titleId} tabIndex={-1}>
+        {title}
+      </h2>
       {children}
     </dialog>
   );

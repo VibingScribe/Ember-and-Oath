@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { AreaPicker } from '../../components/BodyAreas.tsx';
 import { Choices, ScreenTitle } from '../../components/controls.tsx';
 import { gameData } from '../../data/gameData.ts';
-import type { SaveData, Session } from '../../data/saveSchema.ts';
+import type { Reward, SaveData, Session } from '../../data/saveSchema.ts';
 import { changeSave } from '../../data/store.ts';
 import type { StepChange } from '../../engine/progression.ts';
 import { changeProfile, closeSession } from '../../engine/saveChanges.ts';
@@ -11,7 +11,7 @@ import { isWorthLogging } from '../../engine/session.ts';
 
 export function CheckoutScreen(props: {
   save: SaveData & { session: Session };
-  onFinished: (eventId: number | null, changes: StepChange[]) => void;
+  onFinished: (eventId: number | null, changes: StepChange[], rewards: Reward[]) => void;
 }) {
   const { session, profile } = props.save;
   const [hurt, setHurt] = useState<'no' | 'yes' | null>(null);
@@ -20,6 +20,7 @@ export function CheckoutScreen(props: {
   /** Rests any areas that hurt, logs the session and moves on. */
   const finish = () => {
     let changes: StepChange[] = [];
+    let rewards: Reward[] = [];
     changeSave((save) => {
       if (!save.session) return save;
       const safer =
@@ -30,11 +31,11 @@ export function CheckoutScreen(props: {
             }
           : save;
       // Pain that fits no listed area holds every target, because the cause is unknown.
-      const result = closeSession(gameData, safer, Date.now(), hurt === 'yes' && areas.length === 0);
-      changes = result.changes;
+      const result = closeSession(gameData, safer, Date.now(), Math.random, hurt === 'yes' && areas.length === 0);
+      ({ changes, rewards } = result);
       return result.save;
     });
-    props.onFinished(isWorthLogging(session) ? session.startedAt : null, changes);
+    props.onFinished(isWorthLogging(session) ? session.startedAt : null, changes, rewards);
   };
 
   if (!isWorthLogging(session)) {

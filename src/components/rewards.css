@@ -1,0 +1,111 @@
+/* Level bar, reward lines and loot rolls. Rarity is always written out, so color is only a hint. */
+.level p {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.level-bar {
+  height: 10px;
+  margin-top: 6px;
+  overflow: hidden;
+  border: 1px solid var(--edge-strong);
+  border-radius: 5px;
+}
+
+.level-bar i {
+  display: block;
+  height: 100%;
+  background: var(--ember);
+}
+
+.reward-list,
+.loot-rolls ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reward-list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--edge);
+}
+
+.reward-list strong {
+  flex: none;
+  text-align: right;
+}
+
+.reward-list strong span {
+  display: block;
+}
+
+.loot-rolls {
+  display: grid;
+  gap: 12px;
+}
+
+.loot-rolls button {
+  border-color: var(--spark);
+}
+
+.loot {
+  --tier: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 0;
+}
+
+.loot:focus {
+  outline: none;
+}
+
+.loot-uncommon {
+  --tier: #8fd6a0;
+}
+
+.loot-rare {
+  --tier: #8fc2ff;
+}
+
+.loot-legendary {
+  --tier: var(--spark);
+}
+
+/* A six-sided outline reads as a d20 seen from the front. */
+.die {
+  display: grid;
+  flex: none;
+  width: 64px;
+  height: 70px;
+  place-content: center;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--tier);
+  color: var(--night);
+  font-family: var(--display);
+  font-size: 1.7rem;
+  font-weight: 700;
+  animation: tumble 0.7s ease-out;
+}
+
+.loot > div {
+  animation: appear 0.4s 0.5s ease-out backwards;
+}
+
+@keyframes tumble {
+  from {
+    transform: rotate(-540deg) scale(0.6);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

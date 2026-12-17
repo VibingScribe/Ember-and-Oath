@@ -245,7 +245,7 @@ export function isWorthLogging(session: Session): boolean {
   return session.painReported || session.steps.some((step) => step.results.length > 0);
 }
 
-/** Turns a finished session into its permanent log entry. Exercises never reached are marked as skipped. */
+/** Turns a finished session into its log entry, before rewards. Exercises never reached are marked as skipped. */
 export function toEvent(session: Session, now: number): SessionEvent {
   return {
     id: session.startedAt,
@@ -256,5 +256,6 @@ export function toEvent(session: Session, now: number): SessionEvent {
     sore: session.sore,
     painReported: session.painReported,
     steps: session.steps.map((step) => (step.status === 'todo' ? { ...step, status: 'skipped' } : step)),
+    rewards: [],
   };
 }

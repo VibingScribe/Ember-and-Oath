@@ -12,7 +12,7 @@ import {
   stageMoves, startSession, swapChoices, swapStep, toEvent,
 } from '../../src/engine/session.ts';
 import { pauseTimer, remainingMs, resumeTimer, startTimer } from '../../src/engine/timer.ts';
-import { context, player, MONDAY, TUESDAY, WEDNESDAY } from './helpers.ts';
+import { context, player, rollOf, MONDAY, TUESDAY, WEDNESDAY } from './helpers.ts';
 
 const NOW = Date.parse('2026-12-14T18:00:00Z');
 
@@ -176,19 +176,19 @@ describe('Switches changed during a session', () => {
 });
 
 describe('The save around a session', () => {
-  const withSession = () => ({ ...createSave(player(), MONDAY), session: skipMoves(start()) });
+  const withSession = () => ({ ...createSave(gameData, player(), MONDAY), session: skipMoves(start()) });
 
   test('a session left open on an earlier day is closed, keeping what was done', () => {
     const save = withSession();
     const trained = { ...save, session: logSet(gameData, save.session, 8, NOW) };
-    const next = startDay(gameData, trained, TUESDAY, NOW);
+    const next = startDay(gameData, trained, TUESDAY, NOW, rollOf(1));
     expect(next.session).toBeNull();
     expect(next.events[0]).toMatchObject({ day: MONDAY, steps: [{ results: [8], status: 'skipped' }, {}, {}, {}] });
-    expect(startDay(gameData, trained, MONDAY, NOW).session).not.toBeNull();
+    expect(startDay(gameData, trained, MONDAY, NOW, rollOf(1)).session).not.toBeNull();
   });
 
   test('a session with nothing done is not logged', () => {
-    expect(closeSession(gameData, withSession(), NOW).save.events).toEqual([]);
+    expect(closeSession(gameData, withSession(), NOW, rollOf(1)).save.events).toEqual([]);
   });
 
   test('changing a switch updates the open session at once', () => {

@@ -3,7 +3,7 @@
  * availability.ts, so a switch in Settings changes the plan at once.
  */
 import type { Exercise, GameData } from '../data/gameDataSchema.ts';
-import type { SessionEvent, SessionKind, SessionStep, Week } from '../data/saveSchema.ts';
+import type { SessionEvent, SessionKind, SessionStep } from '../data/saveSchema.ts';
 import { findBlockers, isAvailable, pickExercise, stressesAny } from './availability.ts';
 import type { Day } from './days.ts';
 import { branchesOfKind, getExercise, lookUpExercise, type Branch, type TrainingType } from './library.ts';
@@ -11,11 +11,11 @@ import { noTrainingMessage, restingMessage } from './messages.ts';
 import { pickMoves } from './routine.ts';
 import { branchOptions, type Trainee } from './skills.ts';
 import { makeStep, stepMinutes } from './steps.ts';
-import { strengthIsTooSoon, weekProgress } from './week.ts';
+import { strengthIsTooSoon, weekProgress, type WeekGoal } from './week.ts';
 
 /** Everything the planner needs to know. Progress must already be eased for any long break. */
 export interface PlanContext extends Trainee {
-  weeks: readonly Week[];
+  weeks: readonly WeekGoal[];
   events: readonly SessionEvent[];
   sore: readonly string[];
   today: Day;

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useToday } from './components/hooks.ts';
 import { ScreenTitle } from './components/controls.tsx';
 import { gameData } from './data/gameData.ts';
-import type { SaveData, Session, SessionKind } from './data/saveSchema.ts';
+import type { Reward, SaveData, Session, SessionKind } from './data/saveSchema.ts';
 import { changeSave, useStore } from './data/store.ts';
 import type { Day } from './engine/days.ts';
 import type { StepChange } from './engine/progression.ts';
@@ -23,7 +23,7 @@ type Tab = keyof typeof TABS;
 type View =
   | { name: Tab | 'session' }
   | { name: 'ready'; kind: SessionKind }
-  | { name: 'done'; eventId: number; changes: StepChange[] };
+  | { name: 'done'; eventId: number; changes: StepChange[]; rewards: Reward[] };
 
 /** Handles opening the save, then hands over to the game. */
 export function App() {
@@ -69,7 +69,7 @@ function Game({ save, today, saved }: { save: SaveData; today: Day; saved: boole
 
   // A quest that runs past 4 a.m. is left alone until the player is done with it.
   useEffect(() => {
-    if (!inSession) changeSave((current) => startDay(gameData, current, today, Date.now()));
+    if (!inSession) changeSave((current) => startDay(gameData, current, today, Date.now(), Math.random));
   }, [today, inSession, save]);
 
   const camp = () => setView({ name: 'camp' });
@@ -79,7 +79,9 @@ function Game({ save, today, saved }: { save: SaveData; today: Day; saved: boole
       <SessionScreen
         save={save}
         onLeave={camp}
-        onFinished={(eventId, changes) => setView(eventId === null ? { name: 'camp' } : { name: 'done', eventId, changes })}
+        onFinished={(eventId, changes, rewards) =>
+          setView(eventId === null ? { name: 'camp' } : { name: 'done', eventId, changes, rewards })
+        }
       />
     );
   }
@@ -91,7 +93,8 @@ function Game({ save, today, saved }: { save: SaveData; today: Day; saved: boole
   if (view.name === 'done') {
     const event = save.events.find((entry) => entry.id === view.eventId);
     if (event) {
-      return <DoneScreen save={save} event={event} changes={view.changes} today={today} saved={saved} onClose={camp} />;
+      const { changes, rewards } = view;
+      return <DoneScreen {...{ save, event, changes, rewards, today, saved }} onClose={camp} />;
     }
   }
   const tab: Tab = view.name === 'skills' || view.name === 'settings' ? view.name : 'camp';

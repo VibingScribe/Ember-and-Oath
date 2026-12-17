@@ -2,9 +2,12 @@
  * Turns a save from an earlier version of the app into the current format. Each
  * step changes one version into the next, and readSave checks the result.
  */
+import type { Rng } from '../engine/loot.ts';
 import { applySession, NO_PROGRESS } from '../engine/progression.ts';
+import { newWallet, receive, sessionRewards } from '../engine/rewards.ts';
+import { NEW_STREAK } from '../engine/streak.ts';
 import { gameData } from './gameData.ts';
-import type { Progress, SaveData } from './saveSchema.ts';
+import type { Progress, SaveData, SessionEvent } from './saveSchema.ts';
 
 type Loose = Record<string, unknown>;
 
@@ -25,9 +28,45 @@ function fromVersion1(save: Loose): Loose {
   };
 }
 
+/** Version 2 (Milestone 2) had no rewards, streak or Away mode, and weeks held only their goal. */
+function fromVersion2(save: Loose): Loose {
+  return {
+    ...save,
+    saveVersion: 3,
+    wallet: newWallet(gameData),
+    streak: NEW_STREAK,
+    weeks: (save.weeks as Loose[]).map((week) => ({ ...week, away: false, result: null, tokensUsed: 0, rewards: [] })),
+    away: false,
+    news: [],
+    events: (save.events as Loose[]).map((event) => ({ ...event, rewards: [] })),
+  };
+}
+
 /** Brings a save up to date. It may throw on a damaged save, which readSave reports. */
 export function upgradeSave(raw: Loose): Loose {
-  return raw.saveVersion === 1 ? fromVersion1(raw) : raw;
+  let save = raw;
+  if (save.saveVersion === 1) save = fromVersion1(save);
+  if (save.saveVersion === 2) save = fromVersion2(save);
+  return save;
+}
+
+/**
+ * Pays for the training done before rewards existed, as if they had been there
+ * all along. The weeks themselves are settled when the game opens (see startDay).
+ */
+export function creditEarlierTraining(save: SaveData, rng: Rng): SaveData {
+  const oldestFirst = [...save.events].sort((a, b) => a.id - b.id);
+  const unpaid = new Map(Object.entries(save.progress.mastered));
+  const events: SessionEvent[] = [];
+  let { wallet } = save;
+  for (const event of oldestFirst) {
+    const mastered = [...unpaid].filter(([, day]) => day === event.day).map(([skill]) => skill);
+    mastered.forEach((skill) => unpaid.delete(skill));
+    const rewards = sessionRewards(gameData, wallet, events, event, mastered, rng);
+    wallet = receive(wallet, rewards);
+    events.push({ ...event, rewards });
+  }
+  return { ...save, wallet, events, news: events.flatMap((event) => event.rewards) };
 }
 
 /**

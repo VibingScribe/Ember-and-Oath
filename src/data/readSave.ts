@@ -5,7 +5,7 @@
 import { lookUpExercise, lookUpMove } from '../engine/library.ts';
 import { gameData } from './gameData.ts';
 import { SAVE_VERSION, saveSchema, type SaveData, type Session } from './saveSchema.ts';
-import { creditFirstSessions, upgradeSave } from './upgradeSave.ts';
+import { creditEarlierTraining, creditFirstSessions, upgradeSave } from './upgradeSave.ts';
 
 /** `upgraded` means the stored copy is in an older format and should be written again in full. */
 export type ReadResult = { ok: true; save: SaveData; upgraded: boolean } | { ok: false; message: string };
@@ -17,11 +17,13 @@ export function readSave(raw: unknown): ReadResult {
     return { ok: false, message: 'This save was made by a newer version of the app. Close the app, open it again, then retry.' };
   }
   const upgraded = version !== SAVE_VERSION;
-  const save = parse(raw);
+  let save = parse(raw);
   if (!save) return { ok: false, message: 'This save is damaged or incomplete, so it was not used.' };
   const session = save.session && isPlayable(save.session) ? save.session : null;
-  const progress = version === 1 ? creditFirstSessions(save) : save.progress;
-  return { ok: true, upgraded, save: { ...save, progress, session } };
+  save = { ...save, session };
+  if (version === 1) save = { ...save, progress: creditFirstSessions(save) };
+  if (version === 1 || version === 2) save = creditEarlierTraining(save, Math.random);
+  return { ok: true, upgraded, save };
 }
 
 /** Upgrades and checks a save. Returns null if any part of it is missing or makes no sense. */

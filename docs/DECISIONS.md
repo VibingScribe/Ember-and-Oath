@@ -43,3 +43,16 @@ One line per decision, newest last.
 - 2026-12-16: Turning an injury off asks first, because its exercises restart; one turned on by mistake can be turned straight off again before leaving Settings.
 - 2026-12-16: The app asks about form only when the goal was met in every set.
 - 2026-12-16: The interval timer shows the easy and fast parts of each round; the 1 fast minute now lives in game-data.json.
+- 2026-12-16: Owner: Milestone 2 phone check passed.
+- 2026-12-16: Save format version 3 adds the wallet, streak, week results and Away mode from the handoff; older saves and backups upgrade by themselves.
+- 2026-12-16: Training done before rewards existed is paid by the same rules, and shown once in Camp.
+- 2026-12-16: A week is paid the moment its goal is met; rest tokens are looked at only once the week is over.
+- 2026-12-16: A loot roll is decided and saved when the session is logged, so closing the app cannot lose or change it.
+- 2026-12-16: Every training session that counts pays in full, even when it is ended early, so stopping is never punished.
+- 2026-12-16: An extra session on the same day pays nothing except for a newly mastered skill, which can only be paid once.
+- 2026-12-16: A personal best is the most done in one set; sore areas and recovery walks earn none, and reporting pain never costs one.
+- 2026-12-16: Commons in a row are counted over session rolls only, so the weekly chest does not use up the better roll.
+- 2026-12-16: A week touched by Away mode can never be missed; after coming back, meeting its goal still counts as a success.
+- 2026-12-16: "Days on the road" counts different days with any quest, recovery included.
+- 2026-12-16: Embers, items and story pages are collected now and become useful in Milestone 5; the pack says so.
+- 2026-12-16: A simulated year of play gave levels and best streaks close to the handoff's balance table, so no numbers were changed.

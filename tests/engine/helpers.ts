@@ -2,6 +2,7 @@
 import { gameData } from '../../src/data/gameData.ts';
 import type { Profile, SessionEvent } from '../../src/data/saveSchema.ts';
 import { getExercise, type TrainingType } from '../../src/engine/library.ts';
+import type { Rng } from '../../src/engine/loot.ts';
 import type { Plan, PlanContext } from '../../src/engine/planner.ts';
 import { NO_PROGRESS } from '../../src/engine/progression.ts';
 
@@ -38,12 +39,30 @@ export function logged(
   const steps = exerciseIds.map((exerciseId) => ({
     exerciseId, sets: 1, amount: 1, results: [1], effort: 'right' as const, goodForm: null, trial: false, status: 'done' as const,
   }));
-  return { id, day, endedAt: id, kind, type, sore: [], painReported: false, steps };
+  return { id, day, endedAt: id, kind, type, sore: [], painReported: false, steps, rewards: [] };
 }
 
 export const exerciseIds = (plan: Plan | null | undefined) => plan?.steps.map((step) => step.exerciseId) ?? [];
 export const branchIds = (plan: Plan | null | undefined) =>
   exerciseIds(plan).map((id) => getExercise(gameData, id).branch.id);
+
+/** Chance that always rolls this face of the die. `pick` chooses the item, from 0 up to 1. */
+export function rollOf(face: number, pick = 0): Rng {
+  let isDie = false;
+  return () => {
+    isDie = !isDie;
+    return isDie ? (face - 0.5) / gameData.rules.loot.die : pick;
+  };
+}
+
+/** Chance that looks random but gives the same numbers on every run. */
+export function seededRng(seed: number): Rng {
+  let state = seed;
+  return () => {
+    state = (state * 48_271) % 2_147_483_647;
+    return state / 2_147_483_647;
+  };
+}
 
 /** Every possible selection from a list, from none of it to all of it. */
 export function everyCombination(items: readonly string[]): string[][] {

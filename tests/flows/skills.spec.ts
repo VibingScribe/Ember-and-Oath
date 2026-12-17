@@ -1,7 +1,7 @@
 /** Milestone 2 as the player sees it: rising targets, Trials, mastery, the star map and older saves. */
 import { expect, test, type Page } from '@playwright/test';
 import {
-  closeAndReopen, expectNoSideScroll, finishExercise, finishSetup, heading, openApp, openWithSave, pick, startQuest, tap,
+  closeAndReopen, expectNoSideScroll, finishExercise, finishHere, finishSetup, heading, openApp, openWithSave, pick, startQuest, tap,
 } from './player.ts';
 
 /** A new player on Monday 14 December, as the app saves it. */
@@ -18,15 +18,6 @@ const newSave = {
 };
 const STARS = 30;
 const star = (page: Page, name: RegExp) => page.getByRole('button', { name });
-
-/** Ends the quest early and answers that nothing hurt. */
-async function finishHere(page: Page): Promise<void> {
-  await tap(page, 'Pause');
-  await tap(page, 'Finish here');
-  await pick(page, 'No');
-  await tap(page, 'Finish quest');
-  await expect(heading(page, 'Quest complete')).toBeVisible();
-}
 
 /** Tries the goal of Wall push-up and meets it in both sets. */
 async function passTrial(page: Page): Promise<void> {
@@ -88,7 +79,7 @@ test('a second goal day masters the skill and opens the next star', async ({ pag
   await tap(page, 'Skip warm-up');
   await passTrial(page);
   await finishHere(page);
-  await expect(page.getByText('Skill mastered: Wall push')).toBeVisible();
+  await expect(page.getByText('★ Skill mastered: Wall push')).toBeVisible();
   await expect(page.getByText('Now open on the star map: Incline push.')).toBeVisible();
   await tap(page, 'Back to camp');
   await tap(page, 'Skills');
@@ -169,7 +160,8 @@ test('a long break is met with a welcome and gentler targets', async ({ page }) 
   const events = [{ id, day: '2026-12-14', endedAt: id, kind: 'training', type: 'strength', sore: [], painReported: false, steps: [] }];
   const exercises = { 'wall-pushup': { target: 12, misses: 0, goalDays: [] } };
   await openWithSave(page, { ...newSave, events, progress: { ...newSave.progress, exercises } }, new Date(2026, 11, 28, 9, 0));
-  await expect(page.getByText('Welcome back. Targets start gently today')).toBeVisible();
+  await expect(heading(page, 'Welcome back')).toBeVisible();
+  await expect(page.getByText('Targets start gently today.')).toBeVisible();
   await expect(page.getByText('Push · 2 sets of 8 reps')).toBeVisible();
 });
 

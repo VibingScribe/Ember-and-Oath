@@ -12,7 +12,7 @@ import { closeSession, createSave, endInjury, pickSkill, traineeOn } from '../..
 import { answerEffort, currentStep, logSet, skipMoves, startSession, startTrial } from '../../src/engine/session.ts';
 import { activeSkill, skillState, type Trainee } from '../../src/engine/skills.ts';
 import { canTryGoal } from '../../src/engine/trial.ts';
-import { context, everyCombination, exerciseIds, injuryIds, logged, MONDAY, player, TUESDAY, WEDNESDAY } from './helpers.ts';
+import { context, everyCombination, exerciseIds, injuryIds, logged, MONDAY, player, rollOf, TUESDAY, WEDNESDAY } from './helpers.ts';
 
 const exercise = (id: string) => getExercise(gameData, id).exercise;
 const target = (progress: Progress, id: string) => exerciseProgress(progress, exercise(id)).target;
@@ -161,7 +161,7 @@ describe('Mastery and forks', () => {
     expect(activeSkill(trainee(), 'push')?.id).toBe('push-1');
     const fork = mastered('push-1', 'push-2', 'push-3');
     expect(activeSkill(trainee(fork), 'push')?.id).toBe('push-4a');
-    const save: SaveData = { ...createSave(player(), MONDAY), progress: fork };
+    const save: SaveData = { ...createSave(gameData, player(), MONDAY), progress: fork };
     const picked = pickSkill(save, 'push', 'push-4b');
     expect(activeSkill(trainee(picked.progress), 'push')?.id).toBe('push-4b');
     const done = { ...picked.progress, mastered: { ...picked.progress.mastered, 'push-4b': MONDAY } };
@@ -199,8 +199,8 @@ describe('Trial', () => {
     let trial = startTrial(gameData, session());
     expect(currentStep(trial)).toMatchObject({ amount: 14, trial: true });
     for (const result of results) trial = logSet(gameData, trial, result, 1);
-    const save = { ...createSave(player(), MONDAY), session: answerEffort(trial, effort, true) };
-    return closeSession(gameData, save, 2);
+    const save = { ...createSave(gameData, player(), MONDAY), session: answerEffort(trial, effort, true) };
+    return closeSession(gameData, save, 2, rollOf(1));
   }
 
   test('passing counts as one goal day and moves the target to the goal', () => {
@@ -244,13 +244,13 @@ describe('After a break or an injury', () => {
   const events = [logged(MONDAY, 'strength')];
 
   test('one absence lowers targets once, even when the app is opened several times', () => {
-    const save = { ...createSave(player(), MONDAY), events, progress: at('wall-pushup', 14) };
+    const save = { ...createSave(gameData, player(), MONDAY), events, progress: at('wall-pushup', 14) };
     const seen = traineeOn(gameData, save, back);
     expect(target(seen.progress, 'wall-pushup')).toBe(10);
     const plan = planTraining({ ...context(), ...seen, events, today: back }).plan!;
     let session = skipMoves(startSession(plan, back, [], 1));
     session = logSet(gameData, logSet(gameData, session, 10, 1), 10, 1);
-    const after = closeSession(gameData, { ...save, session: answerEffort(session, 'right') }, 2).save;
+    const after = closeSession(gameData, { ...save, session: answerEffort(session, 'right') }, 2, rollOf(1)).save;
     expect(target(after.progress, 'wall-pushup')).toBe(12);
     expect(target(traineeOn(gameData, after, addDays(back, 1)).progress, 'wall-pushup')).toBe(12);
   });
@@ -276,7 +276,7 @@ describe('After a break or an injury', () => {
         'wall-pushup': { target: 12, misses: 0, goalDays: [] },
       },
     };
-    const save = { ...createSave(player({ injuries: ['knee', 'neck'] }), MONDAY), progress };
+    const save = { ...createSave(gameData, player({ injuries: ['knee', 'neck'] }), MONDAY), progress };
     const after = endInjury(gameData, save, 'knee');
     expect(after.profile.injuries).toEqual(['neck']);
     expect(target(after.progress, 'sit-to-stand')).toBe(8);

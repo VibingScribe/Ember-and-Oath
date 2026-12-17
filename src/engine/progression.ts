@@ -164,6 +164,17 @@ export function lastActiveDay(events: readonly SessionEvent[]): Day | undefined 
   return events.map((event) => event.day).sort().at(-1);
 }
 
+/** How many different days the player has logged something, recovery included. This count never goes down. */
+export function daysOnTheRoad(events: readonly SessionEvent[]): number {
+  return new Set(events.map((event) => event.day)).size;
+}
+
+/** True after several quiet days, when Camp should greet the player with something easy. */
+export function isReturning(data: GameData, events: readonly SessionEvent[], today: Day): boolean {
+  const last = lastActiveDay(events);
+  return last !== undefined && daysBetween(last, today) >= data.rules.reminders.quietDaysBeforeGreeting;
+}
+
 /** True when the player has been away long enough for targets to start lower. */
 export function isBackAfterBreak(data: GameData, events: readonly SessionEvent[], today: Day): boolean {
   const last = lastActiveDay(events);

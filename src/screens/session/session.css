@@ -113,6 +113,16 @@ button.swap-choice {
   color: var(--ember);
 }
 
+.earned {
+  display: grid;
+  gap: 14px;
+}
+
+.new-level {
+  color: var(--spark);
+  font-weight: 600;
+}
+
 .mastery span {
   display: block;
 }

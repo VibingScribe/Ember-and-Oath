@@ -30,7 +30,7 @@ Moves are in `content/game-data.json` under `routines`: 12 warm-up and 6 cooldow
 | Situation | Message | What happens |
 |---|---|---|
 | Injury or limit hides a whole muscle group | "Today is a day of rest for your shoulder. Let it recover. Push and Pull will rest too." | That slot goes to Mobility; the session continues |
-| Injury or limits leave no training | "Today is a day of rest while your hip recovers." | Recovery quest offered; Away mode suggested from Milestone 3 |
+| Injury or limits leave no training | "Today is a day of rest while your hip recovers." | Recovery quest offered; Away mode suggested |
 | Already trained today | "Today's training is done. Rest is how you get stronger." | Extra training can still be logged |
 | Missing gear is the reason | "No other exercise fits the gear you have." | Current exercise stays; never described as an injury |
 
@@ -63,7 +63,3 @@ If an injury and recovery both apply, the injury message is shown.
 
 - The whole star map is always visible. Skills stay locked until the skill before them is mastered, never by XP or Embers.
 - **Owner:** the Watchtower lights up the routes and shows how far the player has reached. It grows in design and brilliance as new heights are reached. Details to be discussed at Milestone 5.
-
-## Left for later milestones
-
-- **Milestone 3:** XP, Embers, loot, tokens, streaks, Away mode and the greeting after 7 quiet days. Sessions logged now stay in the log.

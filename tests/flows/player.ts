@@ -50,6 +50,15 @@ export async function finishExercise(page: Page, name: string): Promise<void> {
   await tap(page, 'Next');
 }
 
+/** Ends the quest early and answers that nothing hurt. */
+export async function finishHere(page: Page): Promise<void> {
+  await tap(page, 'Pause');
+  await tap(page, 'Finish here');
+  await pick(page, 'No');
+  await tap(page, 'Finish quest');
+  await expect(heading(page, 'Quest complete')).toBeVisible();
+}
+
 /**
  * Closes and reopens the app. The half second is about as fast as a person can
  * swipe it away; each tap is written to the phone well within that time.

@@ -1,34 +1,39 @@
 /**
  * What changed: the results of the session, with the next target and any skill
- * progress for each exercise. XP and loot join this screen in Milestone 3.
+ * progress for each exercise. Then XP, Embers and the loot roll.
  */
 import { ScreenTitle } from '../../components/controls.tsx';
-import { describeAmount, describeResults } from '../../components/format.ts';
+import { countOf, describeAmount, describeResults } from '../../components/format.ts';
+import { LevelBar, LootRolls, RewardList } from '../../components/Rewards.tsx';
 import { gameData } from '../../data/gameData.ts';
-import type { SaveData, SessionEvent } from '../../data/saveSchema.ts';
+import type { Reward, SaveData, SessionEvent } from '../../data/saveSchema.ts';
 import type { Day } from '../../engine/days.ts';
 import { getExercise } from '../../engine/library.ts';
 import { listWords } from '../../engine/messages.ts';
-import type { StepChange } from '../../engine/progression.ts';
+import { daysOnTheRoad, type StepChange } from '../../engine/progression.ts';
+import { levelFor, totalOf } from '../../engine/rewards.ts';
 import { weekProgress } from '../../engine/week.ts';
 
 export interface DoneProps {
   save: SaveData;
   event: SessionEvent;
   changes: StepChange[];
+  /** Everything this session earned, including the week if it met the goal. */
+  rewards: Reward[];
   today: Day;
   saved: boolean;
   onClose: () => void;
 }
 
-export function DoneScreen({ save, event, changes, today, saved, onClose }: DoneProps) {
+export function DoneScreen({ save, event, changes, rewards, today, saved, onClose }: DoneProps) {
   const { goal, done } = weekProgress(gameData, save.weeks, save.events, today);
   const masteries = changes.filter((change) => change.mastered);
   return (
     <main className="page session">
       <ScreenTitle>Quest complete</ScreenTitle>
       <p>
-        {event.kind === 'recovery' ? 'Rest is part of training.' : `${done} of ${goal} ${goal === 1 ? 'session' : 'sessions'} this week.`}
+        {event.kind === 'recovery' ? 'Rest is part of training.' : `${done} of ${countOf(goal, 'session')} this week.`} Day{' '}
+        {daysOnTheRoad(save.events)} on the road.
       </p>
       {masteries.map((change) => (
         <MasteryNote key={change.mastered} change={change} />
@@ -50,11 +55,29 @@ export function DoneScreen({ save, event, changes, today, saved, onClose }: Done
           );
         })}
       </ul>
+      <Earned save={save} event={event} rewards={rewards} />
       {saved && <p role="status">✓ Saved on this phone</p>}
       <button type="button" className="primary" onClick={onClose}>
         Back to camp
       </button>
     </main>
+  );
+}
+
+/** XP, Embers and loot from this session, and the level they led to. */
+function Earned({ save, event, rewards }: Pick<DoneProps, 'save' | 'event' | 'rewards'>) {
+  const isExtra = !rewards.some((reward) => reward.reason === event.kind);
+  const { level } = levelFor(gameData, save.wallet.xp);
+  const isNewLevel = level > levelFor(gameData, save.wallet.xp - totalOf(rewards).xp).level;
+  return (
+    <section className="earned">
+      <h2>Rewards</h2>
+      {isExtra && <p>You already earned today’s reward, so this one was extra. Rest is part of training too.</p>}
+      {rewards.length > 0 && <RewardList rewards={rewards} weeks={save.weeks} />}
+      {isNewLevel && <p className="new-level">▲ You reached level {level}!</p>}
+      <LevelBar xp={save.wallet.xp} />
+      <LootRolls rewards={rewards} />
+    </section>
   );
 }
 

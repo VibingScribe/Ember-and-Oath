@@ -12,6 +12,9 @@ const DAYS_IN_WEEK = 7;
 /** A day type from the schedule: S is strength, E is endurance. */
 export type DayType = 'S' | 'E';
 
+/** The part of a week that planning needs. */
+export type WeekGoal = Pick<Week, 'start' | 'goal'>;
+
 export interface WeekProgress {
   goal: number;
   /** Days this week with a session that counts. */
@@ -21,20 +24,29 @@ export interface WeekProgress {
 }
 
 /**
- * Adds this week to the list if it is new. The goal is fixed when the week
- * starts, so changing the number of days takes effect next Monday. In the
- * player's first week the goal is never more than the days left, counting today.
+ * Adds every week up to this one that is not on the list yet, including weeks
+ * when the app stayed closed. The goal is fixed when the week starts, so changing
+ * the number of days takes effect next Monday. In the player's first week the
+ * goal is never more than the days left, counting today. Returns the same list
+ * when nothing is new.
  */
-export function ensureWeek(weeks: readonly Week[], today: Day, daysPerWeek: number): Week[] {
-  const start = weekStart(today);
-  if (weeks.some((week) => week.start === start)) return [...weeks];
-  const daysLeft = DAYS_IN_WEEK - daysBetween(start, today);
-  const goal = weeks.length === 0 ? Math.min(daysPerWeek, daysLeft) : daysPerWeek;
-  return [...weeks, { start, goal }];
+export function fillWeeks(weeks: Week[], today: Day, daysPerWeek: number, away = false): Week[] {
+  const thisWeek = weekStart(today);
+  const blank = { away, result: null, tokensUsed: 0, rewards: [] };
+  const last = weeks.at(-1);
+  if (!last) {
+    const daysLeft = DAYS_IN_WEEK - daysBetween(thisWeek, today);
+    return [{ start: thisWeek, goal: Math.min(daysPerWeek, daysLeft), ...blank }];
+  }
+  const added: Week[] = [];
+  for (let start = addDays(last.start, DAYS_IN_WEEK); start <= thisWeek; start = addDays(start, DAYS_IN_WEEK)) {
+    added.push({ start, goal: daysPerWeek, ...blank });
+  }
+  return added.length ? [...weeks, ...added] : weeks;
 }
 
 /** The sessions that count toward a goal: the first training session or short quest of each day. */
-export function countingEvents(events: readonly SessionEvent[]): SessionEvent[] {
+function countingEvents(events: readonly SessionEvent[]): SessionEvent[] {
   const days = new Set<Day>();
   return [...events]
     .sort((a, b) => a.id - b.id)
@@ -45,6 +57,16 @@ export function countingEvents(events: readonly SessionEvent[]): SessionEvent[] 
     });
 }
 
+/** The sessions that count toward the goal of the week starting on this Monday. */
+function countingInWeek(events: readonly SessionEvent[], start: Day): SessionEvent[] {
+  return countingEvents(events).filter((event) => weekStart(event.day) === start);
+}
+
+/** How many sessions count toward the goal of the week starting on this Monday. */
+export function sessionsInWeek(events: readonly SessionEvent[], start: Day): number {
+  return countingInWeek(events, start).length;
+}
+
 /**
  * Crosses finished sessions off the week's list. Each one removes the first
  * entry of its own type, so a short strength quest uses up a strength turn. A
@@ -52,14 +74,13 @@ export function countingEvents(events: readonly SessionEvent[]): SessionEvent[] 
  */
 export function weekProgress(
   data: GameData,
-  weeks: readonly Week[],
+  weeks: readonly WeekGoal[],
   events: readonly SessionEvent[],
   today: Day,
 ): WeekProgress {
   const start = weekStart(today);
-  const end = addDays(start, DAYS_IN_WEEK - 1);
   const goal = weeks.find((week) => week.start === start)?.goal ?? data.rules.schedule.defaultDays;
-  const thisWeek = countingEvents(events).filter((event) => event.day >= start && event.day <= end);
+  const thisWeek = countingInWeek(events, start);
   const left = [...(data.rules.schedule.pattern[goal] ?? [])];
   for (const event of thisWeek) {
     if (event.type === 'mobility') continue;

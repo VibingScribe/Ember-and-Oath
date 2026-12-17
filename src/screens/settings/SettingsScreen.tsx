@@ -1,6 +1,6 @@
 /** Settings: everything from first launch can be changed here, plus exercise switches, backups and safety notes. */
 import { useState, type ReactNode } from 'react';
-import { ScreenTitle, Sheet } from '../../components/controls.tsx';
+import { ScreenTitle, Sheet, Switch } from '../../components/controls.tsx';
 import { HealthAdvice, NOT_MEDICAL_ADVICE, StopWarning } from '../../components/SafetyText.tsx';
 import { gameData } from '../../data/gameData.ts';
 import { isOnHomeScreen, useOfflineReady } from '../../data/installState.ts';
@@ -8,7 +8,7 @@ import type { Profile, SaveData } from '../../data/saveSchema.ts';
 import { changeSave } from '../../data/store.ts';
 import type { Day } from '../../engine/days.ts';
 import { areaNames } from '../../engine/messages.ts';
-import { changeProfile, endInjury } from '../../engine/saveChanges.ts';
+import { changeProfile, endInjury, setAway } from '../../engine/saveChanges.ts';
 import { weekProgress } from '../../engine/week.ts';
 import { RestoreBackupButton, SaveBackupButton } from './BackupPanel.tsx';
 import { ExerciseSwitches } from './ExerciseSwitches.tsx';
@@ -82,6 +82,14 @@ export function SettingsScreen({ save, today }: { save: SaveData; today: Day }) 
           {goal === profile.days ? '' : `This week’s goal stays at ${goal}. `}A new number of days starts next Monday.
           The app cannot send reminders, so a repeating reminder in the iPhone’s Reminders app works well.
         </p>
+      </Section>
+      <Section title="Away mode">
+        <Switch
+          label="I am traveling or unwell"
+          note="Pauses your weeks, so your streak and rest tokens wait for you. You can still do quests and earn their rewards."
+          checked={save.away}
+          onChange={(away) => changeSave((current) => setAway(current, away, today))}
+        />
       </Section>
       <Section title="Gear">
         <GearFields profile={profile} onChange={onChange} />

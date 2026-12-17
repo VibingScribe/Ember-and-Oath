@@ -62,3 +62,63 @@
     opacity: 0.55;
   }
 }
+
+.camp-status {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.camp-status .week-count {
+  margin-top: 0;
+}
+
+/* One row, so the button for today's quest stays in view on a small phone. */
+.streak-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.streak-row button {
+  flex: none;
+  padding-inline: 14px;
+}
+
+.player-title {
+  color: var(--spark);
+  font-family: var(--display);
+  font-size: 1.15rem;
+}
+
+.pack {
+  margin: 0;
+}
+
+.pack > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--edge);
+}
+
+.pack dt,
+.pack dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.pack .hint {
+  grid-column: 1 / -1;
+  font-weight: 400;
+}
+
+.pack-tier strong {
+  display: block;
+}
+
+.pack-tier strong::first-letter {
+  text-transform: capitalize;
+}

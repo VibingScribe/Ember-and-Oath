@@ -5,6 +5,11 @@ import { listWords } from '../engine/messages.ts';
 
 const UNITS: Record<Exercise['metric'], string> = { reps: 'reps', seconds: 'seconds', minutes: 'min', rounds: 'rounds' };
 
+/** A count with its noun, such as "1 session" or "3 sessions". */
+export function countOf(count: number, noun: string): string {
+  return `${count} ${noun}${count === 1 ? '' : 's'}`;
+}
+
 /** An amount with its unit, such as "8 reps" or "6 reps each side". */
 export function describeAmount(exercise: Exercise, amount: number): string {
   const unit = exercise.metric !== 'minutes' && amount === 1 ? UNITS[exercise.metric].slice(0, -1) : UNITS[exercise.metric];

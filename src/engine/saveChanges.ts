@@ -1,23 +1,30 @@
-/** Changes that touch the whole save: creating it, starting a new day, editing the profile and logging a session. */
+/** Changes that touch the whole save: creating it, starting a new day, editing the profile, Away mode and logging a session. */
 import type { GameData } from '../data/gameDataSchema.ts';
-import { SAVE_VERSION, type Profile, type SaveData } from '../data/saveSchema.ts';
-import { daysBetween, type Day } from './days.ts';
+import { SAVE_VERSION, type Profile, type Reward, type SaveData } from '../data/saveSchema.ts';
+import { daysBetween, weekStart, type Day } from './days.ts';
+import type { Rng } from './loot.ts';
 import { applySession, NO_PROGRESS, progressToday, restartArea, type StepChange } from './progression.ts';
+import { newWallet, receive, sessionRewards } from './rewards.ts';
 import { adaptSession, isWorthLogging, toEvent } from './session.ts';
 import type { Trainee } from './skills.ts';
-import { ensureWeek } from './week.ts';
+import { NEW_STREAK, settleWeek } from './streak.ts';
+import { fillWeeks } from './week.ts';
 
 const DAYS_IN_WEEK = 7;
 
 /** A new player's save, with this week's goal already set. */
-export function createSave(profile: Profile, today: Day): SaveData {
+export function createSave(data: GameData, profile: Profile, today: Day): SaveData {
   return {
     saveVersion: SAVE_VERSION,
     createdDay: today,
     lastBackupDay: null,
     profile,
     progress: NO_PROGRESS,
-    weeks: ensureWeek([], today, profile.days),
+    wallet: newWallet(data),
+    streak: NEW_STREAK,
+    weeks: fillWeeks([], today, profile.days),
+    away: false,
+    news: [],
     checkIn: null,
     session: null,
     events: [],
@@ -25,14 +32,37 @@ export function createSave(profile: Profile, today: Day): SaveData {
 }
 
 /**
- * Brings the save up to date on a new day. It sets the goal for a new week, and
- * closes a session left open on an earlier day, keeping whatever was done. It
- * returns the same save when there is nothing to do.
+ * Brings the save up to date on a new day. It closes a session left open on an
+ * earlier day, keeping whatever was done, sets the goal for each new week, and
+ * closes weeks that are over. Anything earned waits in the news for Camp to show.
+ * It returns the same save when there is nothing to do.
  */
-export function startDay(data: GameData, save: SaveData, today: Day, now: number): SaveData {
-  const closed = save.session && save.session.day !== today ? closeSession(data, save, now).save : save;
-  const weeks = ensureWeek(closed.weeks, today, closed.profile.days);
-  return weeks.length === closed.weeks.length ? closed : { ...closed, weeks };
+export function startDay(data: GameData, save: SaveData, today: Day, now: number, rng: Rng): SaveData {
+  let next = save;
+  const earned: Reward[] = [];
+  if (save.session && save.session.day !== today) {
+    const closed = closeSession(data, save, now, rng);
+    next = closed.save;
+    earned.push(...closed.rewards);
+  }
+  const weeks = fillWeeks(next.weeks, today, next.profile.days, next.away);
+  if (weeks !== next.weeks) next = { ...next, weeks };
+  for (const week of weeks) {
+    const settled = settleWeek(data, next, week.start, week.start < weekStart(today), rng);
+    next = settled.save;
+    earned.push(...settled.rewards);
+  }
+  return earned.length ? { ...next, news: [...next.news, ...earned] } : next;
+}
+
+/**
+ * Turns Away mode on or off, for travel or illness. A week it touches can never
+ * count as missed. After coming back, the player can still meet that week's goal.
+ */
+export function setAway(save: SaveData, away: boolean, today: Day): SaveData {
+  const start = weekStart(today);
+  const weeks = save.weeks.map((week) => (away && week.start === start ? { ...week, away } : week));
+  return { ...save, away, weeks };
 }
 
 /** The player as they stand on a day: their switches, and progress eased for any long break. */
@@ -41,26 +71,35 @@ export function traineeOn(data: GameData, save: SaveData, day: Day): Trainee {
 }
 
 /**
- * Ends the open session and moves targets. It is logged if anything was done,
- * and quietly dropped if not. `holdAll` keeps every target where it is, for pain
- * that fits no body area.
+ * Ends the open session, moves targets and pays its rewards. If it completes the
+ * weekly goal, the week's rewards are paid at once too. It is logged if anything
+ * was done, and quietly dropped if not. `holdAll` keeps every target where it is,
+ * for pain that fits no body area.
  */
 export function closeSession(
   data: GameData,
   save: SaveData,
   now: number,
+  rng: Rng,
   holdAll = false,
-): { save: SaveData; changes: StepChange[] } {
+): { save: SaveData; changes: StepChange[]; rewards: Reward[] } {
   const { session } = save;
-  if (!session || !isWorthLogging(session)) return { save: { ...save, session: null }, changes: [] };
+  if (!session || !isWorthLogging(session)) return { save: { ...save, session: null }, changes: [], rewards: [] };
   const event = toEvent(session, now);
   // Easing first means the return after a break starts from the targets the player actually saw.
   const { progress } = traineeOn(data, save, session.day);
   const result = applySession(data, progress, save.profile, event, holdAll);
-  return {
-    save: { ...save, progress: result.progress, events: [...save.events, event], session: null },
-    changes: result.changes,
+  const mastered = result.changes.flatMap((change) => change.mastered ?? []);
+  const rewards = sessionRewards(data, save.wallet, save.events, event, mastered, rng);
+  const logged: SaveData = {
+    ...save,
+    progress: result.progress,
+    wallet: receive(save.wallet, rewards),
+    events: [...save.events, { ...event, rewards }],
+    session: null,
   };
+  const settled = settleWeek(data, logged, weekStart(event.day), false, rng);
+  return { save: settled.save, changes: result.changes, rewards: [...rewards, ...settled.rewards] };
 }
 
 /** Changes the profile, and makes an open session match the new switches straight away. */
