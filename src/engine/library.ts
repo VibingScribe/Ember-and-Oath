@@ -1,4 +1,4 @@
-/** Looks things up in the game data by ID, and finds the current skill in each branch. */
+/** Looks things up in the game data by ID. */
 import type { Exercise, GameData, Move, Skill } from '../data/gameDataSchema.ts';
 
 export type Branch = GameData['branches'][number];
@@ -36,14 +36,4 @@ export function lookUpMove(data: GameData, id: string): Move | undefined {
 /** Every branch of one kind, in the order the game data lists them. */
 export function branchesOfKind(data: GameData, kind: TrainingType): Branch[] {
   return data.branches.filter((branch) => branch.kind === kind);
-}
-
-/**
- * The skill the player is working on in a branch. Until Milestone 2 adds mastery
- * and forks, that is always the first one.
- */
-export function currentSkill(data: GameData, branchId: string): Skill {
-  const skill = data.nodes.find((entry) => entry.branch === branchId && entry.requires.length === 0);
-  if (!skill) throw new Error(`Branch "${branchId}" has no first skill`);
-  return skill;
 }

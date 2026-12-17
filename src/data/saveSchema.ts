@@ -9,7 +9,7 @@ import { gameData } from './gameData.ts';
 // The published page blocks code built from text, so Zod must not try to build any.
 z.config({ jitless: true });
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 export const NAME_MAX_LENGTH = 30;
 
 const { schedule } = gameData.rules;
@@ -42,6 +42,10 @@ const step = z.object({
   amount: count,
   results: z.array(count),
   effort: z.nullable(effort),
+  /** The player's answer about form, asked only when the goal was met in every set. */
+  goodForm: z.nullable(z.boolean()),
+  /** True when the player chose to try the goal straight away. */
+  trial: z.boolean(),
   status: z.enum(['todo', 'done', 'skipped', 'hurt']),
 });
 
@@ -86,11 +90,30 @@ const sessionEvent = z.object({
   steps: z.array(step),
 });
 
+/** What the player has achieved. Exercises never trained are left out, and count as being at their start. */
+const progress = z.object({
+  exercises: z.record(
+    z.string(),
+    z.object({
+      target: count,
+      /** Misses in a row. */
+      misses: count,
+      /** Days the goal was met in every set with good form. */
+      goalDays: z.array(day),
+    }),
+  ),
+  /** Mastered skills, each with the day it happened. Nothing is ever removed from here. */
+  mastered: z.record(z.string(), day),
+  /** The skill the player chose to train in a branch. */
+  picked: z.record(z.string(), z.string()),
+});
+
 export const saveSchema = z.object({
   saveVersion: z.literal(SAVE_VERSION),
   createdDay: day,
   lastBackupDay: z.nullable(day),
   profile,
+  progress,
   weeks: z.array(z.object({ start: day, goal: daysPerWeek })),
   /** The latest answer to "Anything sore or hurting today?". It counts only on its own day. */
   checkIn: z.nullable(z.object({ day, sore: ids })),
@@ -100,6 +123,7 @@ export const saveSchema = z.object({
 
 export type SaveData = z.infer<typeof saveSchema>;
 export type Profile = SaveData['profile'];
+export type Progress = SaveData['progress'];
 export type Week = SaveData['weeks'][number];
 export type Session = z.infer<typeof session>;
 export type SessionStep = z.infer<typeof step>;

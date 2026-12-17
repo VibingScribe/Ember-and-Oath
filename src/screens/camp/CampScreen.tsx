@@ -5,7 +5,8 @@ import { gameData } from '../../data/gameData.ts';
 import type { SaveData, SessionKind } from '../../data/saveSchema.ts';
 import type { Day } from '../../engine/days.ts';
 import { planMinutes, planTraining } from '../../engine/planner.ts';
-import { backupIsDue, soreToday } from '../../engine/saveChanges.ts';
+import { isBackAfterBreak } from '../../engine/progression.ts';
+import { backupIsDue, soreToday, traineeOn } from '../../engine/saveChanges.ts';
 import { trainedOn, weekProgress } from '../../engine/week.ts';
 import { CampScene } from './CampScene.tsx';
 import './camp.css';
@@ -26,6 +27,9 @@ export function CampScreen(props: CampProps) {
       <div className="camp-body">
         <ScreenTitle>{save.profile.name ? `${save.profile.name}’s camp` : 'Your camp'}</ScreenTitle>
         <WeekCount save={save} today={today} />
+        {isBackAfterBreak(gameData, save.events, today) && (
+          <p className="note">Welcome back. Targets start gently today, and every skill you mastered is still yours.</p>
+        )}
         <TodayCard {...props} />
         {backupIsDue(gameData, save, today) && (
           <section className="camp-panel">
@@ -58,7 +62,7 @@ function WeekCount({ save, today }: { save: SaveData; today: Day }) {
 
 /** Today's main card. It shows exactly one of: resume, done for today, goal met, or the quest that is due. */
 function TodayCard({ save, today, onPrepare, onResume }: CampProps) {
-  const { profile, weeks, events } = save;
+  const { weeks, events } = save;
   if (save.session) {
     return (
       <section className="camp-panel">
@@ -92,7 +96,7 @@ function TodayCard({ save, today, onPrepare, onResume }: CampProps) {
   }
 
   const sore = soreToday(save, today);
-  const { plan, messages } = planTraining({ data: gameData, profile, weeks, events, sore, today });
+  const { plan, messages } = planTraining({ ...traineeOn(gameData, save, today), weeks, events, sore, today });
   return (
     <section className="camp-panel">
       <h2>{plan ? `Today’s quest: ${plan.type}` : 'A day of rest'}</h2>

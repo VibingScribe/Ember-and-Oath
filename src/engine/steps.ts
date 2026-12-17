@@ -1,7 +1,8 @@
 /** Turns exercises into session steps, and measures how long they take. */
 import type { Exercise, GameData } from '../data/gameDataSchema.ts';
-import type { SessionStep } from '../data/saveSchema.ts';
+import type { Progress, SessionStep } from '../data/saveSchema.ts';
 import { getExercise } from './library.ts';
+import { exerciseProgress } from './progression.ts';
 
 /** Minutes for an amount of a timed exercise, or null for reps and short holds. */
 function timedMinutes(data: GameData, exercise: Exercise, amount: number): number | null {
@@ -11,18 +12,21 @@ function timedMinutes(data: GameData, exercise: Exercise, amount: number): numbe
 }
 
 /**
- * Makes a step at the exercise's current target, shortened to fit the minutes
- * available. Until Milestone 2 makes targets move, that target is always the start.
+ * Makes a step at the exercise's current target. With `maxMinutes`, a timed
+ * exercise is shortened to fit.
  */
-export function makeStep(data: GameData, exercise: Exercise, maxMinutes: number): SessionStep {
+export function makeStep(data: GameData, progress: Progress, exercise: Exercise, maxMinutes = Infinity): SessionStep {
+  const { target } = exerciseProgress(progress, exercise);
   const perUnit = timedMinutes(data, exercise, 1);
-  const longest = perUnit === null ? exercise.start : Math.max(1, Math.floor(maxMinutes / perUnit));
+  const longest = perUnit === null ? target : Math.max(1, Math.floor(maxMinutes / perUnit));
   return {
     exerciseId: exercise.id,
     sets: exercise.sets,
-    amount: Math.min(exercise.start, longest),
+    amount: Math.min(target, longest),
     results: [],
     effort: null,
+    goodForm: null,
+    trial: false,
     status: 'todo',
   };
 }

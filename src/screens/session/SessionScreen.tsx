@@ -5,6 +5,8 @@ import { Sheet } from '../../components/controls.tsx';
 import { useWakeLock } from '../../components/hooks.ts';
 import { gameData } from '../../data/gameData.ts';
 import type { SaveData, Session } from '../../data/saveSchema.ts';
+import type { StepChange } from '../../engine/progression.ts';
+import { traineeOn } from '../../engine/saveChanges.ts';
 import { changeSave } from '../../data/store.ts';
 import { getExercise, lookUpMove } from '../../engine/library.ts';
 import { currentStep, finishEarly, isWorthLogging, reportPain, stageMoves } from '../../engine/session.ts';
@@ -33,7 +35,7 @@ function holdTimer(): void {
 export function SessionScreen(props: {
   save: SaveData & { session: Session };
   onLeave: () => void;
-  onFinished: (eventId: number | null) => void;
+  onFinished: (eventId: number | null, changes: StepChange[]) => void;
 }) {
   const { session, profile } = props.save;
   const [sheet, setSheet] = useState<'pause' | 'pain' | null>(null);
@@ -66,7 +68,13 @@ export function SessionScreen(props: {
         </p>
       )}
       {step ? (
-        <ExerciseScreen key={step.exerciseId} session={session} step={step} profile={profile} />
+        <ExerciseScreen
+          key={step.exerciseId}
+          trainee={traineeOn(gameData, props.save, session.day)}
+          session={session}
+          step={step}
+          events={props.save.events}
+        />
       ) : (
         move && <MoveScreen key={`${session.stage}-${session.moveIndex}`} session={session} move={move} />
       )}
@@ -112,7 +120,7 @@ function PainSheet(props: { name: string; likely: string[]; resting: string[]; o
   const [areas, setAreas] = useState<string[]>([]);
   const stop = () => {
     changeSave((save) =>
-      save.session ? { ...save, ...reportPain(gameData, save.profile, save.session, areas) } : save,
+      save.session ? { ...save, ...reportPain(traineeOn(gameData, save, save.session.day), save.session, areas) } : save,
     );
     props.onClose();
   };

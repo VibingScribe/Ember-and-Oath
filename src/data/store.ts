@@ -40,8 +40,10 @@ export async function loadStore(): Promise<void> {
     if (raw === null) return publish({ status: 'ready' });
     const result = readSave(raw);
     if (!result.ok) return publish({ status: 'broken', problem: result.message });
-    written = result.save;
     publish({ status: 'ready', save: result.save });
+    // An upgraded save is written again in full, so old and new formats are never mixed on the phone.
+    if (result.upgraded) persist();
+    else written = result.save;
   } catch {
     publish({ status: 'broken', problem: 'The phone could not open your save. Close the app and open it again.' });
   }

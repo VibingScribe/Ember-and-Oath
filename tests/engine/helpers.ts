@@ -3,6 +3,7 @@ import { gameData } from '../../src/data/gameData.ts';
 import type { Profile, SessionEvent } from '../../src/data/saveSchema.ts';
 import { getExercise, type TrainingType } from '../../src/engine/library.ts';
 import type { Plan, PlanContext } from '../../src/engine/planner.ts';
+import { NO_PROGRESS } from '../../src/engine/progression.ts';
 
 export const MONDAY = '2026-12-14';
 export const TUESDAY = '2026-12-15';
@@ -23,7 +24,7 @@ export function player(changes: Partial<Profile> = {}): Profile {
 export function context(changes: Partial<PlanContext> = {}): PlanContext {
   const profile = changes.profile ?? player();
   const weeks = [{ start: MONDAY, goal: profile.days }];
-  return { data: gameData, profile, weeks, events: [], sore: [], today: MONDAY, ...changes };
+  return { data: gameData, profile, progress: NO_PROGRESS, weeks, events: [], sore: [], today: MONDAY, ...changes };
 }
 
 /** A finished session in the log, with one set recorded for each exercise. */
@@ -35,7 +36,7 @@ export function logged(
 ): SessionEvent {
   const id = Date.parse(`${day}T12:00:00Z`);
   const steps = exerciseIds.map((exerciseId) => ({
-    exerciseId, sets: 1, amount: 1, results: [1], effort: 'right' as const, status: 'done' as const,
+    exerciseId, sets: 1, amount: 1, results: [1], effort: 'right' as const, goodForm: null, trial: false, status: 'done' as const,
   }));
   return { id, day, endedAt: id, kind, type, sore: [], painReported: false, steps };
 }

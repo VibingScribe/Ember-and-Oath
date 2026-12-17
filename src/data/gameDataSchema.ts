@@ -73,6 +73,7 @@ const rules = z.strictObject({
     spareMinutesForEndurance: positive,
     shortQuestMinutes: positive,
     minutesPerRound: positive,
+    fastMinutesPerRound: positive,
     recoveryExercises: z.array(id).min(1),
   }),
   progression: z.strictObject({
@@ -82,7 +83,8 @@ const rules = z.strictObject({
     missesBeforeStepDown: positive,
     clearsToMaster: positive,
     easeBack: z.array(
-      z.strictObject({ afterDaysAway: positive, action: z.enum(['down_two_steps', 'back_to_start']) }),
+      /** Null sends targets all the way back to the start. */
+      z.strictObject({ afterDaysAway: positive, stepsDown: positive.nullable() }),
     ),
     trialsPerBranchPerDay: positive,
   }),

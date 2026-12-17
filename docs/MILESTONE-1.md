@@ -1,6 +1,6 @@
 # Milestone 1: warm-up, cooldown and added rules
 
-**Status: built, and waiting for the owner's phone check.** Like the exercises, these moves and tags are cautious design choices that no trainer or physical therapist has reviewed.
+**Status: done. The owner's phone check passed.** Like the exercises, these moves and tags are cautious design choices that no trainer or physical therapist has reviewed.
 
 ## Warm-up and cooldown
 
@@ -66,5 +66,4 @@ If an injury and recovery both apply, the injury message is shown.
 
 ## Left for later milestones
 
-- **Milestone 2:** moving targets, mastery, Trial, "Expedition" walks, side-by-side timers for exercises done one side at a time, and the welcome after a long break. Answers about effort, soreness and pain are already saved for this.
 - **Milestone 3:** XP, Embers, loot, tokens, streaks, Away mode and the greeting after 7 quiet days. Sessions logged now stay in the log.

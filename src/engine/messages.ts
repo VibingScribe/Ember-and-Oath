@@ -18,7 +18,7 @@ export function areaNames(data: GameData, areas: readonly string[]): string {
 }
 
 /** Names limits in quotes, exactly as they appear in Settings. */
-function limitNames(data: GameData, limits: readonly string[]): string {
+export function limitNames(data: GameData, limits: readonly string[]): string {
   return listWords(data.limits.filter((entry) => limits.includes(entry.id)).map((entry) => `“${entry.label}”`));
 }
 

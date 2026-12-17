@@ -16,7 +16,7 @@ import type { Day } from '../../engine/days.ts';
 import { getExercise } from '../../engine/library.ts';
 import { soreMessage } from '../../engine/messages.ts';
 import { planMinutes, planRecovery, planShortQuests, planTraining, type Plan, type PlanContext } from '../../engine/planner.ts';
-import { changeProfile } from '../../engine/saveChanges.ts';
+import { changeProfile, traineeOn } from '../../engine/saveChanges.ts';
 import { startSession } from '../../engine/session.ts';
 
 const TITLES: Record<SessionKind, string> = {
@@ -29,8 +29,13 @@ const TITLES: Record<SessionKind, string> = {
 function offer(ctx: PlanContext, kind: SessionKind): { plans: Plan[]; messages: string[] } {
   if (kind === 'recovery') return { plans: planRecovery(ctx), messages: [] };
   if (kind === 'short') return { plans: planShortQuests(ctx), messages: [] };
-  const { plan, messages } = planTraining(ctx);
-  return { plans: plan ? [plan] : planRecovery(ctx), messages };
+  const { plan, expedition, messages } = planTraining(ctx);
+  return { plans: expedition && plan ? [plan, expedition] : plan ? [plan] : planRecovery(ctx), messages };
+}
+
+/** Tells plans apart, since an Expedition has the same exercise as its shorter version. */
+function planKey({ steps }: Plan): string {
+  return `${steps[0]?.exerciseId} ${steps[0]?.amount}`;
 }
 
 /** Sore areas that this plan works, for the gentle reminder. */
@@ -61,9 +66,10 @@ export function ReadyScreen(props: {
   const pain = areasThatAre(asked, 'pain').filter((area) => !resting.includes(area));
   const sore = areasThatAre(asked, 'sore').filter((area) => !resting.includes(area));
   const profile = { ...save.profile, injuries: [...resting, ...pain] };
-  const ctx: PlanContext = { data: gameData, profile, weeks: save.weeks, events: save.events, sore, today };
+  const ctx: PlanContext = { ...traineeOn(gameData, save, today), profile, weeks: save.weeks, events: save.events, sore, today };
   const { plans, messages } = offer(ctx, props.kind);
-  const plan = plans.find((entry) => entry.steps[0]?.exerciseId === picked) ?? plans[0];
+  const plan = plans.find((entry) => planKey(entry) === picked) ?? plans[0];
+  const expedition = props.kind === 'training' && plans.length === 2 && plans[0]!.type === 'endurance' ? plans[1] : undefined;
   const gently = plan ? soreAreasIn(plan, sore) : [];
 
   /** Saves the answers, turns on switches for pain, and starts the session. */
@@ -111,13 +117,22 @@ export function ReadyScreen(props: {
         <Choices
           legend="Pick one"
           layout="stack"
-          choices={plans.map(({ steps }) => {
-            const { exercise, branch } = getExercise(gameData, steps[0]!.exerciseId);
-            return { value: exercise.id, label: exercise.name, note: `${branch.name} · ${describeTarget(exercise, steps[0]!)}` };
+          choices={plans.map((entry) => {
+            const step = entry.steps[0]!;
+            const { exercise, branch } = getExercise(gameData, step.exerciseId);
+            const label = entry === expedition ? `Expedition: ${exercise.name}` : exercise.name;
+            return { value: planKey(entry), label, note: `${branch.name} · ${describeTarget(exercise, step)}` };
           })}
-          value={plan.steps[0]!.exerciseId}
+          value={planKey(plan)}
           onChange={setPicked}
         />
+      )}
+
+      {expedition && (
+        <p className="hint">
+          Your full target is longer than the {profile.minutes} minutes you planned. The shorter one counts just as much for
+          your week. The Expedition is the one that moves your target.
+        </p>
       )}
 
       <StopWarning />

@@ -1,6 +1,7 @@
 /** Turns targets, results and times into short, readable text. */
 import type { Exercise } from '../data/gameDataSchema.ts';
 import type { SessionStep } from '../data/saveSchema.ts';
+import { listWords } from '../engine/messages.ts';
 
 const UNITS: Record<Exercise['metric'], string> = { reps: 'reps', seconds: 'seconds', minutes: 'min', rounds: 'rounds' };
 
@@ -16,11 +17,11 @@ export function describeTarget(exercise: Exercise, step: Pick<SessionStep, 'sets
   return step.sets > 1 ? `${step.sets} sets of ${amount}` : amount;
 }
 
-/** What was done, such as "8 and 6 reps". */
+/** What was done, such as "8, 8 and 6 reps". */
 export function describeResults(exercise: Exercise, results: readonly number[]): string {
   const last = results.at(-1);
   if (last === undefined) return 'No sets logged';
-  return [...results.slice(0, -1), describeAmount(exercise, last)].join(' and ');
+  return listWords([...results.slice(0, -1).map(String), describeAmount(exercise, last)]);
 }
 
 /** A countdown as minutes and seconds, such as "0:30". Part seconds round up, so it reaches zero only at the end. */

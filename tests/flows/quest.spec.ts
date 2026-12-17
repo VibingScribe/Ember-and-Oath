@@ -1,13 +1,9 @@
 /** The owner's phone check as a test: train, rest an injury, close and reopen, back up and restore. */
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Page } from '@playwright/test';
-import { closeAndReopen, finishExercise, finishSetup, heading, openApp, pick, startQuest, tap } from './player.ts';
-
-/** Fails if any part of the page is wider than the phone. */
-async function expectNoSideScroll(page: Page): Promise<void> {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  expect(overflow).toBeLessThanOrEqual(0);
-}
+import { expect, test } from '@playwright/test';
+import {
+  closeAndReopen, expectNoSideScroll, finishExercise, finishSetup, heading, openApp, pick, startQuest, tap,
+} from './player.ts';
 
 test('first launch to a finished session, which survives closing the app', async ({ page, baseURL }) => {
   const errors: string[] = [];

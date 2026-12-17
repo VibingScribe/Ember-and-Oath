@@ -2,9 +2,11 @@
 import { useEffect, useState } from 'react';
 import { useToday } from './components/hooks.ts';
 import { ScreenTitle } from './components/controls.tsx';
+import { gameData } from './data/gameData.ts';
 import type { SaveData, Session, SessionKind } from './data/saveSchema.ts';
 import { changeSave, useStore } from './data/store.ts';
 import type { Day } from './engine/days.ts';
+import type { StepChange } from './engine/progression.ts';
 import { startDay } from './engine/saveChanges.ts';
 import { CampScreen } from './screens/camp/CampScreen.tsx';
 import { ReadyScreen } from './screens/ready/ReadyScreen.tsx';
@@ -13,11 +15,15 @@ import { SessionScreen } from './screens/session/SessionScreen.tsx';
 import { RestoreBackupButton } from './screens/settings/BackupPanel.tsx';
 import { SettingsScreen } from './screens/settings/SettingsScreen.tsx';
 import { SetupScreen } from './screens/setup/SetupScreen.tsx';
+import { SkillsScreen } from './screens/skills/SkillsScreen.tsx';
+
+const TABS = { camp: 'Camp', skills: 'Skills', settings: 'Settings' } as const;
+type Tab = keyof typeof TABS;
 
 type View =
-  | { name: 'camp' | 'settings' | 'session' }
+  | { name: Tab | 'session' }
   | { name: 'ready'; kind: SessionKind }
-  | { name: 'done'; eventId: number };
+  | { name: 'done'; eventId: number; changes: StepChange[] };
 
 /** Handles opening the save, then hands over to the game. */
 export function App() {
@@ -63,7 +69,7 @@ function Game({ save, today, saved }: { save: SaveData; today: Day; saved: boole
 
   // A quest that runs past 4 a.m. is left alone until the player is done with it.
   useEffect(() => {
-    if (!inSession) changeSave((current) => startDay(current, today, Date.now()));
+    if (!inSession) changeSave((current) => startDay(gameData, current, today, Date.now()));
   }, [today, inSession, save]);
 
   const camp = () => setView({ name: 'camp' });
@@ -73,7 +79,7 @@ function Game({ save, today, saved }: { save: SaveData; today: Day; saved: boole
       <SessionScreen
         save={save}
         onLeave={camp}
-        onFinished={(eventId) => setView(eventId === null ? { name: 'camp' } : { name: 'done', eventId })}
+        onFinished={(eventId, changes) => setView(eventId === null ? { name: 'camp' } : { name: 'done', eventId, changes })}
       />
     );
   }
@@ -82,14 +88,19 @@ function Game({ save, today, saved }: { save: SaveData; today: Day; saved: boole
       <ReadyScreen save={save} today={today} kind={view.kind} onBegin={() => setView({ name: 'session' })} onBack={camp} />
     );
   }
-  const event = view.name === 'done' ? save.events.find((entry) => entry.id === view.eventId) : undefined;
-  if (event) return <DoneScreen save={save} event={event} today={today} saved={saved} onClose={camp} />;
+  if (view.name === 'done') {
+    const event = save.events.find((entry) => entry.id === view.eventId);
+    if (event) {
+      return <DoneScreen save={save} event={event} changes={view.changes} today={today} saved={saved} onClose={camp} />;
+    }
+  }
+  const tab: Tab = view.name === 'skills' || view.name === 'settings' ? view.name : 'camp';
 
   return (
     <>
-      {view.name === 'settings' ? (
-        <SettingsScreen save={save} today={today} />
-      ) : (
+      {tab === 'settings' && <SettingsScreen save={save} today={today} />}
+      {tab === 'skills' && <SkillsScreen save={save} today={today} />}
+      {tab === 'camp' && (
         <CampScreen
           save={save}
           today={today}
@@ -99,14 +110,11 @@ function Game({ save, today, saved }: { save: SaveData; today: Day; saved: boole
         />
       )}
       <nav className="tabs" aria-label="Main">
-        {(['camp', 'settings'] as const).map((name) => {
-          const current = name === 'settings' ? view.name === 'settings' : view.name !== 'settings';
-          return (
-            <button key={name} type="button" aria-current={current ? 'page' : undefined} onClick={() => setView({ name })}>
-              {name === 'camp' ? 'Camp' : 'Settings'}
-            </button>
-          );
-        })}
+        {(Object.keys(TABS) as Tab[]).map((name) => (
+          <button key={name} type="button" aria-current={name === tab ? 'page' : undefined} onClick={() => setView({ name })}>
+            {TABS[name]}
+          </button>
+        ))}
       </nav>
     </>
   );

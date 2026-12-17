@@ -32,3 +32,14 @@ One line per decision, newest last.
 - 2026-12-16: A session counts when at least one set is logged or pain is reported; one with nothing done is dropped without comment.
 - 2026-12-16: "This hurts" and "Did anything hurt?" appear in every kind of quest, not only strength days.
 - 2026-12-16: Zod's small version now ships in the app, because backup files must be checked on the phone before they replace anything.
+- 2026-12-16: Owner: Milestone 1 phone check passed.
+- 2026-12-16: Save format version 2 adds the progress section from the handoff, plus Trial and good-form answers; older saves and backups upgrade by themselves.
+- 2026-12-16: Upgrading moves each target by the player's latest Milestone 1 answer only, because those sessions all used the starting target.
+- 2026-12-16: A passed Trial also moves the target to the goal, unless it felt very hard.
+- 2026-12-16: A sore area holds everything for the day: no rise, no miss and no goal day.
+- 2026-12-16: "Did anything hurt?" answered yes with no area picked holds every target from that session.
+- 2026-12-16: Leaving sets out is not a miss when the sets done were on target, so running out of time never lowers a target.
+- 2026-12-16: Eased targets after a break are worked out from the last active day, so one absence can lower them only once.
+- 2026-12-16: Turning an injury off asks first, because its exercises restart; one turned on by mistake can be turned straight off again before leaving Settings.
+- 2026-12-16: The app asks about form only when the goal was met in every set.
+- 2026-12-16: The interval timer shows the easy and fast parts of each round; the 1 fast minute now lives in game-data.json.

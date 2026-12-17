@@ -3,19 +3,18 @@
  * availability.ts, so a switch in Settings changes the plan at once.
  */
 import type { Exercise, GameData } from '../data/gameDataSchema.ts';
-import type { Profile, SessionEvent, SessionKind, SessionStep, Week } from '../data/saveSchema.ts';
+import type { SessionEvent, SessionKind, SessionStep, Week } from '../data/saveSchema.ts';
 import { findBlockers, isAvailable, pickExercise, stressesAny } from './availability.ts';
 import type { Day } from './days.ts';
-import { branchesOfKind, currentSkill, getExercise, lookUpExercise, type Branch, type TrainingType } from './library.ts';
+import { branchesOfKind, getExercise, lookUpExercise, type Branch, type TrainingType } from './library.ts';
 import { noTrainingMessage, restingMessage } from './messages.ts';
 import { pickMoves } from './routine.ts';
+import { branchOptions, type Trainee } from './skills.ts';
 import { makeStep, stepMinutes } from './steps.ts';
 import { strengthIsTooSoon, weekProgress } from './week.ts';
 
-/** Everything the planner needs to know. */
-export interface PlanContext {
-  data: GameData;
-  profile: Profile;
+/** Everything the planner needs to know. Progress must already be eased for any long break. */
+export interface PlanContext extends Trainee {
   weeks: readonly Week[];
   events: readonly SessionEvent[];
   sore: readonly string[];
@@ -34,17 +33,14 @@ export interface Plan {
 /** Today's training, or no plan when nothing is safe. The messages explain anything unusual. */
 export interface TrainingPlan {
   plan: Plan | null;
+  /** The full-length version, when the plan had to be shortened to fit the player's minutes. */
+  expedition: Plan | null;
   messages: string[];
-}
-
-/** The exercises on offer in a branch, before the safety filter. */
-function branchOptions(ctx: PlanContext, branch: Branch): Exercise[] {
-  return currentSkill(ctx.data, branch.id).options;
 }
 
 /** The exercise to offer in a branch, or undefined when the whole branch is sealed. */
 function pickFromBranch(ctx: PlanContext, branch: Branch, exclude: string[] = []): Exercise | undefined {
-  return pickExercise(branchOptions(ctx, branch), ctx.profile, ctx.sore, exclude);
+  return pickExercise(branchOptions(ctx, branch.id), ctx.profile, ctx.sore, exclude);
 }
 
 /** The last day a branch had at least one set logged, or an empty text if never, which sorts first. */
@@ -84,11 +80,11 @@ export function strengthTimesPerWeek(data: GameData, days: number, minutes: numb
 /** Up to `count` different Mobility exercises as steps. Ones that avoid sore areas come first. */
 function mobilitySteps(ctx: PlanContext, count: number, maxMinutes: number): SessionStep[] {
   return branchesOfKind(ctx.data, 'mobility')
-    .flatMap((branch) => branchOptions(ctx, branch))
+    .flatMap((branch) => branchOptions(ctx, branch.id))
     .filter((exercise) => isAvailable(exercise, ctx.profile))
     .sort((a, b) => Number(stressesAny(a, ctx.sore)) - Number(stressesAny(b, ctx.sore)))
     .slice(0, count)
-    .map((exercise) => makeStep(ctx.data, exercise, maxMinutes));
+    .map((exercise) => makeStep(ctx.data, ctx.progress, exercise, maxMinutes));
 }
 
 /** The Endurance step, or undefined when every Endurance exercise is ruled out. */
@@ -96,7 +92,7 @@ function enduranceStep(ctx: PlanContext, maxMinutes: number): SessionStep | unde
   const exercise = branchesOfKind(ctx.data, 'endurance')
     .map((branch) => pickFromBranch(ctx, branch))
     .find(Boolean);
-  return exercise && makeStep(ctx.data, exercise, maxMinutes);
+  return exercise && makeStep(ctx.data, ctx.progress, exercise, maxMinutes);
 }
 
 /**
@@ -109,7 +105,7 @@ function planStrength(ctx: PlanContext): Plan {
   const { schedule } = data.rules;
   const slots = strengthSlots(data, profile.minutes);
   const chosen = strengthQueue(ctx).slice(0, slots);
-  const steps = chosen.map((branch) => makeStep(data, pickFromBranch(ctx, branch)!, profile.minutes));
+  const steps = chosen.map((branch) => makeStep(data, ctx.progress, pickFromBranch(ctx, branch)!, profile.minutes));
 
   let spare =
     profile.minutes - schedule.warmupMinutes - schedule.cooldownMinutes - slots * schedule.minutesPerStrengthExercise;
@@ -142,7 +138,7 @@ function planEndurance(ctx: PlanContext, main: SessionStep): Plan {
 function sealedMessages(ctx: PlanContext, kinds: TrainingType[]): string[] {
   const sealed = ctx.data.branches.filter((branch) => kinds.includes(branch.kind) && !pickFromBranch(ctx, branch));
   if (!sealed.length) return [];
-  const blockers = findBlockers(sealed.flatMap((branch) => branchOptions(ctx, branch)), ctx.profile);
+  const blockers = findBlockers(sealed.flatMap((branch) => branchOptions(ctx, branch.id)), ctx.profile);
   return [restingMessage(ctx.data, sealed.map((branch) => branch.name), blockers)];
 }
 
@@ -159,17 +155,19 @@ export function planTraining(ctx: PlanContext): TrainingPlan {
 
   if (canDoStrength && (wanted === 'S' || !endurance)) {
     const messages = sealedMessages(ctx, wanted === 'S' ? ['strength'] : ['strength', 'endurance']);
-    return { plan: planStrength(ctx), messages };
+    return { plan: planStrength(ctx), expedition: null, messages };
   }
   if (endurance) {
     const recovering = 'Your muscles are still recovering from strength training, so today is endurance.';
     const unusual = wanted === 'E' ? [] : tooSoon ? [recovering] : sealedMessages(ctx, ['strength']);
-    return { plan: planEndurance(ctx, endurance), messages: unusual };
+    const full = makeStep(ctx.data, ctx.progress, getExercise(ctx.data, endurance.exerciseId).exercise);
+    const expedition = full.amount > endurance.amount ? singleStepPlan(ctx.data, 'training', full) : null;
+    return { plan: planEndurance(ctx, endurance), expedition, messages: unusual };
   }
   // Nothing is possible. When strength is only too soon, its own blockers are not the reason.
   const kinds: TrainingType[] = tooSoon ? ['endurance'] : ['strength', 'endurance'];
-  const blocked = kinds.flatMap((kind) => branchesOfKind(ctx.data, kind)).flatMap((branch) => branchOptions(ctx, branch));
-  return { plan: null, messages: [noTrainingMessage(ctx.data, findBlockers(blocked, ctx.profile))] };
+  const blocked = kinds.flatMap((kind) => branchesOfKind(ctx.data, kind)).flatMap((branch) => branchOptions(ctx, branch.id));
+  return { plan: null, expedition: null, messages: [noTrainingMessage(ctx.data, findBlockers(blocked, ctx.profile))] };
 }
 
 /** Wraps one step as a session with no warm-up or cooldown. */
@@ -187,7 +185,7 @@ export function planShortQuests(ctx: PlanContext): Plan[] {
   const { data } = ctx;
   const minutes = data.rules.schedule.shortQuestMinutes;
   const branch = strengthIsTooSoon(ctx.events, ctx.today) ? undefined : strengthQueue(ctx)[0];
-  const strength = branch && makeStep(data, pickFromBranch(ctx, branch)!, minutes);
+  const strength = branch && makeStep(data, ctx.progress, pickFromBranch(ctx, branch)!, minutes);
   const endurance = enduranceStep(ctx, minutes);
   const enduranceIsDue = weekProgress(data, ctx.weeks, ctx.events, ctx.today).left[0] === 'E';
   const ordered = enduranceIsDue ? [endurance, strength] : [strength, endurance];
@@ -202,7 +200,7 @@ export function planRecovery(ctx: PlanContext): Plan[] {
   const listed = data.rules.schedule.recoveryExercises
     .map((id) => getExercise(data, id).exercise)
     .filter((exercise) => isAvailable(exercise, profile))
-    .map((exercise) => makeStep(data, exercise, profile.minutes));
+    .map((exercise) => makeStep(data, ctx.progress, exercise, profile.minutes));
   return [...mobilitySteps(ctx, 1, profile.minutes), ...listed]
     .filter((step, index, all) => all.findIndex((other) => other.exerciseId === step.exerciseId) === index)
     .map((step) => singleStepPlan(data, 'recovery', step));

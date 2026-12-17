@@ -58,3 +58,19 @@ export async function closeAndReopen(page: Page): Promise<void> {
   await page.waitForTimeout(500);
   await page.reload();
 }
+
+/** Fails if any part of the page is wider than the phone. */
+export async function expectNoSideScroll(page: Page): Promise<void> {
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+}
+
+/** Opens the app as a player who already has this save, by restoring it as a backup file. */
+export async function openWithSave(page: Page, save: object, time = MONDAY_MORNING): Promise<void> {
+  await page.clock.install({ time });
+  await page.goto('./');
+  const buffer = Buffer.from(JSON.stringify({ app: 'ember-and-oath', save }));
+  await page.getByLabel('Backup file').setInputFiles({ name: 'saved.json', mimeType: 'application/json', buffer });
+  await page.getByRole('button', { name: 'Restore', exact: true }).click();
+  await expect(heading(page, /camp$/)).toBeVisible();
+}

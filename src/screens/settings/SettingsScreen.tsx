@@ -1,13 +1,14 @@
 /** Settings: everything from first launch can be changed here, plus exercise switches, backups and safety notes. */
-import type { ReactNode } from 'react';
-import { ScreenTitle } from '../../components/controls.tsx';
+import { useState, type ReactNode } from 'react';
+import { ScreenTitle, Sheet } from '../../components/controls.tsx';
 import { HealthAdvice, NOT_MEDICAL_ADVICE, StopWarning } from '../../components/SafetyText.tsx';
 import { gameData } from '../../data/gameData.ts';
 import { isOnHomeScreen, useOfflineReady } from '../../data/installState.ts';
 import type { Profile, SaveData } from '../../data/saveSchema.ts';
 import { changeSave } from '../../data/store.ts';
 import type { Day } from '../../engine/days.ts';
-import { changeProfile } from '../../engine/saveChanges.ts';
+import { areaNames } from '../../engine/messages.ts';
+import { changeProfile, endInjury } from '../../engine/saveChanges.ts';
 import { weekProgress } from '../../engine/week.ts';
 import { RestoreBackupButton, SaveBackupButton } from './BackupPanel.tsx';
 import { ExerciseSwitches } from './ExerciseSwitches.tsx';
@@ -32,11 +33,44 @@ export function SettingsScreen({ save, today }: { save: SaveData; today: Day }) 
   const { profile } = save;
   const offlineReady = useOfflineReady();
   const { goal } = weekProgress(gameData, save.weeks, save.events, today);
+  // An area turned on during this visit can be turned straight off again, as a mistaken tap.
+  const [restingBefore] = useState(profile.injuries);
+  const [ending, setEnding] = useState<string | null>(null);
+
+  /** Asks before ending an injury, because its exercises then start again from their first targets. */
+  const onSafetyChange = (changes: Partial<Profile>) => {
+    const ended = profile.injuries.find((area) => changes.injuries && !changes.injuries.includes(area));
+    if (ended && restingBefore.includes(ended)) setEnding(ended);
+    else onChange(changes);
+  };
   return (
     <main className="page">
       <ScreenTitle>Settings</ScreenTitle>
       <Section title="Injuries and limits">
-        <SafetyFields profile={profile} onChange={onChange} />
+        <SafetyFields profile={profile} onChange={onSafetyChange} />
+        {ending && (
+          <Sheet title={`Is your ${areaNames(gameData, [ending])} ready?`} onClose={() => setEnding(null)}>
+            <p>
+              Its exercises come back at their starting targets, so you can build up with care. Skills you mastered stay
+              mastered.
+            </p>
+            <div className="button-stack">
+              <button
+                type="button"
+                className="primary"
+                onClick={() => {
+                  changeSave((current) => endInjury(gameData, current, ending));
+                  setEnding(null);
+                }}
+              >
+                Yes, it is ready
+              </button>
+              <button type="button" onClick={() => setEnding(null)}>
+                Keep resting it
+              </button>
+            </div>
+          </Sheet>
+        )}
       </Section>
       <Section title="Exercises">
         <p className="hint">Switch off anything you would rather not do. “This hurts” switches an exercise off for you.</p>

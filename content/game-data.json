@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "branches": [
     {
       "id": "push",
@@ -2146,6 +2146,7 @@
       "spareMinutesForEndurance": 10,
       "shortQuestMinutes": 5,
       "minutesPerRound": 3,
+      "fastMinutesPerRound": 1,
       "recoveryExercises": [
         "easy-walk",
         "breathing-rest"
@@ -2160,11 +2161,11 @@
       "easeBack": [
         {
           "afterDaysAway": 14,
-          "action": "down_two_steps"
+          "stepsDown": 2
         },
         {
           "afterDaysAway": 28,
-          "action": "back_to_start"
+          "stepsDown": null
         }
       ],
       "trialsPerBranchPerDay": 1

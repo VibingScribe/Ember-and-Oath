@@ -1,12 +1,14 @@
 /**
  * Checks saved data before the app trusts it, whether it comes from the phone or
- * from a backup file. Upgrade steps for older saves belong here.
+ * from a backup file. Older saves are upgraded first (see upgradeSave.ts).
  */
 import { lookUpExercise, lookUpMove } from '../engine/library.ts';
 import { gameData } from './gameData.ts';
 import { SAVE_VERSION, saveSchema, type SaveData, type Session } from './saveSchema.ts';
+import { creditFirstSessions, upgradeSave } from './upgradeSave.ts';
 
-export type ReadResult = { ok: true; save: SaveData } | { ok: false; message: string };
+/** `upgraded` means the stored copy is in an older format and should be written again in full. */
+export type ReadResult = { ok: true; save: SaveData; upgraded: boolean } | { ok: false; message: string };
 
 /** Returns a save that is safe to use, or a plain-English reason why it is not. */
 export function readSave(raw: unknown): ReadResult {
@@ -14,10 +16,22 @@ export function readSave(raw: unknown): ReadResult {
   if (typeof version === 'number' && version > SAVE_VERSION) {
     return { ok: false, message: 'This save was made by a newer version of the app. Close the app, open it again, then retry.' };
   }
-  const parsed = saveSchema.safeParse(raw);
-  if (!parsed.success) return { ok: false, message: 'This save is damaged or incomplete, so it was not used.' };
-  const save = parsed.data;
-  return { ok: true, save: { ...save, session: save.session && isPlayable(save.session) ? save.session : null } };
+  const upgraded = version !== SAVE_VERSION;
+  const save = parse(raw);
+  if (!save) return { ok: false, message: 'This save is damaged or incomplete, so it was not used.' };
+  const session = save.session && isPlayable(save.session) ? save.session : null;
+  const progress = version === 1 ? creditFirstSessions(save) : save.progress;
+  return { ok: true, upgraded, save: { ...save, progress, session } };
+}
+
+/** Upgrades and checks a save. Returns null if any part of it is missing or makes no sense. */
+function parse(raw: unknown): SaveData | null {
+  try {
+    const parsed = saveSchema.safeParse(upgradeSave(raw as Record<string, unknown>));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
 }
 
 /** False if an update removed an exercise or move that an unfinished session needs. */

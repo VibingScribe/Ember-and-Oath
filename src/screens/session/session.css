@@ -108,3 +108,15 @@ button.swap-choice {
   padding: 12px 0;
   border-bottom: 1px solid var(--edge);
 }
+
+.done-list .next-target {
+  color: var(--ember);
+}
+
+.mastery span {
+  display: block;
+}
+
+.round-guide {
+  text-align: center;
+}

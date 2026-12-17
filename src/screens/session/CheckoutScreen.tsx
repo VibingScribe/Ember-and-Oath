@@ -5,12 +5,13 @@ import { Choices, ScreenTitle } from '../../components/controls.tsx';
 import { gameData } from '../../data/gameData.ts';
 import type { SaveData, Session } from '../../data/saveSchema.ts';
 import { changeSave } from '../../data/store.ts';
+import type { StepChange } from '../../engine/progression.ts';
 import { changeProfile, closeSession } from '../../engine/saveChanges.ts';
 import { isWorthLogging } from '../../engine/session.ts';
 
 export function CheckoutScreen(props: {
   save: SaveData & { session: Session };
-  onFinished: (eventId: number | null) => void;
+  onFinished: (eventId: number | null, changes: StepChange[]) => void;
 }) {
   const { session, profile } = props.save;
   const [hurt, setHurt] = useState<'no' | 'yes' | null>(null);
@@ -18,13 +19,22 @@ export function CheckoutScreen(props: {
 
   /** Rests any areas that hurt, logs the session and moves on. */
   const finish = () => {
-    const worthLogging = isWorthLogging(session);
+    let changes: StepChange[] = [];
     changeSave((save) => {
-      if (!save.session || hurt !== 'yes') return closeSession(save, Date.now());
-      const safer = changeProfile(gameData, save, { injuries: [...save.profile.injuries, ...areas] });
-      return closeSession({ ...safer, session: { ...save.session, painReported: true } }, Date.now());
+      if (!save.session) return save;
+      const safer =
+        hurt === 'yes'
+          ? {
+              ...changeProfile(gameData, save, { injuries: [...save.profile.injuries, ...areas] }),
+              session: { ...save.session, painReported: true },
+            }
+          : save;
+      // Pain that fits no listed area holds every target, because the cause is unknown.
+      const result = closeSession(gameData, safer, Date.now(), hurt === 'yes' && areas.length === 0);
+      changes = result.changes;
+      return result.save;
     });
-    props.onFinished(worthLogging ? session.startedAt : null);
+    props.onFinished(isWorthLogging(session) ? session.startedAt : null, changes);
   };
 
   if (!isWorthLogging(session)) {

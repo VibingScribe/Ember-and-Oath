@@ -7,10 +7,11 @@ import type { Exercise, GameData } from '../data/gameDataSchema.ts';
 import type { Effort, Profile, Session, SessionEvent, SessionStep } from '../data/saveSchema.ts';
 import { findBlockers, isAvailable, pickExercise } from './availability.ts';
 import type { Day } from './days.ts';
-import { branchesOfKind, currentSkill, getExercise, lookUpMove } from './library.ts';
+import { branchesOfKind, getExercise, lookUpMove } from './library.ts';
 import { noSwapMessage, restingMessage } from './messages.ts';
 import type { Plan } from './planner.ts';
 import { pickMoves } from './routine.ts';
+import { branchOptions, type Trainee } from './skills.ts';
 import { makeStep } from './steps.ts';
 import { startTimer } from './timer.ts';
 
@@ -91,9 +92,9 @@ export function logSet(data: GameData, session: Session, amount: number, now: nu
   return { ...logged, timer: startTimer('rest', data.rules.schedule.restSecondsBetweenSets, now) };
 }
 
-/** Saves how the exercise felt and finishes it. */
-export function answerEffort(session: Session, effort: Effort): Session {
-  return updateStep(session, (step) => ({ ...step, effort, status: 'done' }));
+/** Saves how the exercise felt, and the answer about form when it was asked, then finishes it. */
+export function answerEffort(session: Session, effort: Effort, goodForm: boolean | null = null): Session {
+  return updateStep(session, (step) => ({ ...step, effort, goodForm, status: 'done' }));
 }
 
 /** Leaves the rest of this exercise out. Sets already logged are kept. */
@@ -120,10 +121,19 @@ export function swapChoices(
   return { choices, message: choices.length ? null : noSwapMessage(data, findBlockers(others, profile)) };
 }
 
-/** Replaces the current exercise with another one for the same skill. */
-export function swapStep(data: GameData, session: Session, profile: Profile, exerciseId: string): Session {
+/** Replaces the current exercise with another one for the same skill, at its own target. */
+export function swapStep({ data, profile, progress }: Trainee, session: Session, exerciseId: string): Session {
   const { exercise } = getExercise(data, exerciseId);
-  return updateStep(session, () => makeStep(data, exercise, maxMinutes(data, session, profile)));
+  return updateStep(session, () => makeStep(data, progress, exercise, maxMinutes(data, session, profile)));
+}
+
+/** Turns the current exercise into a Trial of its goal. See trial.ts for when this is offered. */
+export function startTrial(data: GameData, session: Session): Session {
+  return updateStep(session, (step) => ({
+    ...step,
+    amount: getExercise(data, step.exerciseId).exercise.clear,
+    trial: true,
+  }));
 }
 
 /** Adds items to a list, leaving out any already there. */
@@ -137,11 +147,11 @@ function addAll(list: readonly string[], items: readonly string[]): string[] {
  * pain, never as a miss, and the rest of the session is rebuilt around it.
  */
 export function reportPain(
-  data: GameData,
-  profile: Profile,
+  trainee: Trainee,
   session: Session,
   areas: readonly string[],
 ): { profile: Profile; session: Session } {
+  const { profile } = trainee;
   const item = currentItem(session);
   const safer: Profile = {
     ...profile,
@@ -151,15 +161,17 @@ export function reportPain(
   const stopped = currentStep(session)
     ? updateStep(session, (step) => ({ ...step, status: 'hurt' }))
     : settle({ ...session, moveIndex: session.moveIndex + 1, timer: null, notice: null });
-  return { profile: safer, session: adaptSession(data, { ...stopped, painReported: true }, safer) };
+  return { profile: safer, session: adaptSession({ ...trainee, profile: safer }, { ...stopped, painReported: true }) };
 }
 
 /**
  * Makes an unfinished session safe after a switch changes. Exercises still to
- * come are replaced by a safe one for the same skill. If there is none, that
- * muscle group rests and its turn goes to Mobility.
+ * come are replaced by a safe one for the same skill, or else from an easier
+ * skill in that branch. If there is none, that muscle group rests and its turn
+ * goes to Mobility.
  */
-export function adaptSession(data: GameData, session: Session, profile: Profile): Session {
+export function adaptSession(trainee: Trainee, session: Session): Session {
+  const { data, profile, progress } = trainee;
   const used = session.steps.map((step) => step.exerciseId);
   const resting: string[] = [];
   const steps: SessionStep[] = [];
@@ -170,16 +182,18 @@ export function adaptSession(data: GameData, session: Session, profile: Profile)
     } else if (step.results.length) {
       steps.push({ ...step, status: 'skipped' });
     } else {
-      const replacement = pickExercise(skill.options, profile, session.sore, used);
+      const replacement =
+        pickExercise(skill.options, profile, session.sore, used) ??
+        pickExercise(branchOptions(trainee, branch.id), profile, session.sore, used);
       if (replacement) {
-        steps.push(makeStep(data, replacement, maxMinutes(data, session, profile)));
+        steps.push(makeStep(data, progress, replacement, maxMinutes(data, session, profile)));
         used.push(replacement.id);
       } else {
         resting.push(branch.id);
       }
     }
   }
-  steps.push(...mobilityInstead(data, session, profile, used, resting.length));
+  steps.push(...mobilityInstead(trainee, session, used, resting.length));
 
   const adapted = settle({
     ...session,
@@ -187,30 +201,31 @@ export function adaptSession(data: GameData, session: Session, profile: Profile)
     warmup: refillMoves(data, session, profile, 'warmup'),
     cooldown: refillMoves(data, session, profile, 'cooldown'),
   });
-  const notice = resting.length ? restingNotice(data, profile, resting) : session.notice;
+  const notice = resting.length ? restingNotice(trainee, resting) : session.notice;
   const sameItem = currentItem(adapted) === currentItem(session) && adapted.stage === session.stage;
   return { ...adapted, notice, timer: sameItem ? session.timer : null };
 }
 
 /** Mobility exercises to fill turns left empty by resting muscle groups. */
 function mobilityInstead(
-  data: GameData,
+  trainee: Trainee,
   session: Session,
-  profile: Profile,
   used: readonly string[],
   turns: number,
 ): SessionStep[] {
+  const { data, profile, progress } = trainee;
   return branchesOfKind(data, 'mobility')
-    .flatMap((branch) => currentSkill(data, branch.id).options)
+    .flatMap((branch) => branchOptions(trainee, branch.id))
     .filter((option) => isAvailable(option, profile) && !used.includes(option.id))
     .slice(0, turns)
-    .map((option) => makeStep(data, option, maxMinutes(data, session, profile)));
+    .map((option) => makeStep(data, progress, option, maxMinutes(data, session, profile)));
 }
 
 /** The message for branches that had to be dropped. */
-function restingNotice(data: GameData, profile: Profile, branchIds: readonly string[]): string {
+function restingNotice(trainee: Trainee, branchIds: readonly string[]): string {
+  const { data, profile } = trainee;
   const branches = data.branches.filter((branch) => branchIds.includes(branch.id));
-  const options = branches.flatMap((branch) => currentSkill(data, branch.id).options);
+  const options = branches.flatMap((branch) => branchOptions(trainee, branch.id));
   return restingMessage(data, branches.map((branch) => branch.name), findBlockers(options, profile));
 }
 
